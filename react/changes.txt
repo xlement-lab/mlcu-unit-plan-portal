@@ -1,0 +1,15 @@
+1. Add a guard to public view by adding a login with university email (say students) 
+2. Suggested activity for each sub unit or for each unit 
+[teacher activity - pedagogy and student activity - hectagogy] (ex: multi sensory incorporation like video session)
+3. Export for published unit plan
+4. Export for faculty with unit plan and status
+5. Methods of teaching-learning at the footer of each unit
+6. remove learning mode
+7. Add - Learning Resources at the footer of each unit - papers, articles, youtube links
+8. Definition on hover on texts
+9. in each unit before
+
+
+
+
+NOTE: WEF skills, competencies, peda
