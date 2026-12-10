@@ -155,7 +155,7 @@ export function StaffPage() {
       <div className="page-head">
         <div>
           <h1 className="page-title">Staff</h1>
-          <p className="muted">Who can use Faculty login, and what they can do. Everyone else with a university account can only browse.</p>
+          <p className="muted">Who can use Faculty login, and what they can do. Every role can also write unit plans. Everyone else with a university account can only browse.</p>
         </div>
         <button className="btn btn-primary" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
           {adding ? 'Close' : '+ Add by email'}

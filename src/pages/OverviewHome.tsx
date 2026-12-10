@@ -7,7 +7,7 @@ import type { PlanStatus } from '../types'
 const STATUSES: PlanStatus[] = ['submitted', 'reverted', 'accepted']
 
 export function OverviewHome() {
-  const { plans, catalog } = useStore()
+  const { submittedPlans: plans, catalog } = useStore()
   const [status, setStatus] = useState<PlanStatus | ''>('')
   const [department, setDepartment] = useState('')
   const [query, setQuery] = useState('')

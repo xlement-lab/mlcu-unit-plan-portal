@@ -4,10 +4,8 @@ import { useStore } from '../store'
 import { canFacultyEdit, formatDate } from '../utils'
 
 export function FacultyHome() {
-  const { user, plans, deletePlan } = useStore()
-  const mine = plans
-    .filter((p) => p.facultyId === user?.id)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const { myPlans, deletePlan } = useStore()
+  const mine = [...myPlans].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 
   return (
     <>

@@ -4,24 +4,23 @@ import { OverviewSheet, SkillsSheet } from '../components/PlanSheets'
 import { StatusBadge } from '../components/StatusBadge'
 import { STATUS_LABELS } from '../constants'
 import { useStore } from '../store'
-import { canFacultyEdit, formatDate } from '../utils'
+import { canFacultyEdit, formatDate, homePath } from '../utils'
 
 export function PlanPage() {
   const { id } = useParams()
-  const { user, plans, review: saveReview, setPublished } = useStore()
+  const { user, myPlans, submittedPlans, review: saveReview, setPublished } = useStore()
   const navigate = useNavigate()
   const [note, setNote] = useState('')
   const [noteError, setNoteError] = useState('')
   const [busy, setBusy] = useState(false)
   const [tab, setTab] = useState<'overview' | 'skills' | 'history'>('overview')
-  const plan = plans.find((p) => p.id === id)
+  // The store only holds plans this person may see: their own, and submitted ones for reviewers.
+  const own = myPlans.find((p) => p.id === id)
+  const plan = own ?? submittedPlans.find((p) => p.id === id)
 
   if (!plan || !user) return <Navigate to="/" replace />
-  // Faculty see only their own plans; reviewers never see drafts.
-  if (user.role === 'faculty' && plan.facultyId !== user.id) return <Navigate to="/faculty" replace />
-  if (user.role !== 'faculty' && plan.status === 'draft') return <Navigate to={`/${user.role}`} replace />
 
-  const back = `/${user.role}`
+  const back = own ? '/faculty' : homePath(user.role)
   const canReview = user.role === 'education' && (plan.status === 'submitted' || plan.status === 'accepted')
   // Education can withdraw an earlier acceptance; a reason is kept in the history.
   const reopening = plan.status === 'accepted'
@@ -50,7 +49,7 @@ export function PlanPage() {
             {plan.title || 'Untitled'} <StatusBadge status={plan.status} published={!!plan.publishedAt} />
           </h1>
         </div>
-        {user.role === 'faculty' && canFacultyEdit(plan) && (
+        {own && canFacultyEdit(plan) && (
           <Link to={`/faculty/plans/${plan.id}/edit`} className="btn btn-primary">Edit plan</Link>
         )}
       </div>

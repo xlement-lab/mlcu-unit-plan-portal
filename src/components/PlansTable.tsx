@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useStore } from '../store'
 import type { UnitPlan } from '../types'
 import { formatDate } from '../utils'
 import { StatusBadge } from './StatusBadge'
@@ -12,6 +13,7 @@ export function PlansTable({
   actionLabel?: string
   hideFaculty?: boolean
 }) {
+  const { user } = useStore()
   if (plans.length === 0) return <div className="panel empty">Nothing here.</div>
   return (
     <div className="panel table-wrap">
@@ -33,7 +35,7 @@ export function PlansTable({
               <td><Link to={`/plans/${p.id}`}>{p.title}</Link></td>
               {!hideFaculty && (
                 <td>
-                  {p.facultyName}
+                  {p.facultyName}{p.facultyId === user?.id && <span className="muted small"> (you)</span>}
                   <div className="muted small">{p.facultyEmail}</div>
                 </td>
               )}

@@ -7,7 +7,7 @@ import type { PlanStatus } from '../types'
 const TABS: PlanStatus[] = ['submitted', 'reverted', 'accepted']
 
 export function EducationHome() {
-  const { plans } = useStore()
+  const { submittedPlans: plans } = useStore()
   const [tab, setTab] = useState<PlanStatus>('submitted')
   const shown = plans
     .filter((p) => p.status === tab)

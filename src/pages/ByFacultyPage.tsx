@@ -16,14 +16,14 @@ interface FacultyGroup {
 }
 
 export function ByFacultyPage() {
-  const { plans } = useStore()
+  const { submittedPlans: plans } = useStore()
   const { items: staff, loading, failed } = useStaff()
   const [query, setQuery] = useState('')
   const [expandAll, setExpandAll] = useState(false)
 
   if (loading) return <Loading />
 
-  // Every faculty account, plus anyone who only appears on a plan.
+  // Every faculty account, plus anyone else who has written a plan.
   const groups = new Map<string, FacultyGroup>()
   for (const u of staff.filter((u) => u.role === 'faculty')) {
     groups.set(u.email, { id: u.email, name: u.name, email: u.email, plans: [] })

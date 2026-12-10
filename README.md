@@ -9,11 +9,11 @@ React + TypeScript + Vite, with Firebase Authentication (Google) and Cloud Fires
 | Person | Access |
 |---|---|
 | Any `@mlcuniv.in` Google account | Browse published plans |
-| Faculty | Also create, edit and submit their own plans |
-| Education | Also review, publish, and manage the catalogue and staff list |
+| Faculty | Also write and submit their own unit plans |
+| Education | Also review every plan, including their own, publish, and manage the catalogue and staff list |
 | Overview | Also read every submitted plan |
 
-The last three roles come from the staff list (`staff/{email}` in Firestore). [firestore.rules](firestore.rules) enforces all of this. The university domain is set there and in `UNIVERSITY_DOMAIN` in [src/constants.ts](src/constants.ts); keep the two the same.
+Every staff role can write unit plans. The last three roles come from the staff list (`staff/{email}` in Firestore). [firestore.rules](firestore.rules) enforces all of this. The university domain is set there and in `UNIVERSITY_DOMAIN` in [src/constants.ts](src/constants.ts); keep the two the same.
 
 ## Run locally with sample data
 

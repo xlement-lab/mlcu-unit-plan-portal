@@ -62,7 +62,7 @@ function ChipList({
 }
 
 export function CatalogPage() {
-  const { catalog, plans, updateCatalog } = useStore()
+  const { catalog, submittedPlans: plans, updateCatalog } = useStore()
 
   // Removing an option never changes existing plans; it only hides it from new picks.
   const confirmRemove = (label: string, uses: number) =>

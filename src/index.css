@@ -112,6 +112,9 @@ textarea {
   gap: 6px;
   flex: 1;
 }
+/* The staff menu gets its own row under the logo. */
+.nav-row { order: 1; flex: 1 0 100%; margin-left: -14px; }
+.topbar:has(.nav-row) .who { margin-left: auto; }
 .nav a {
   white-space: nowrap;
   padding: 6px 14px;

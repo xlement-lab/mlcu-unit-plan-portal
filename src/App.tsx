@@ -37,9 +37,10 @@ export default function App() {
             <Route path="/view/:id" element={<PublishedPlan />} />
           </Route>
           <Route element={<Layout />}>
-            <Route path="/faculty" element={<RequireRole role="faculty"><FacultyHome /></RequireRole>} />
-            <Route path="/faculty/new" element={<RequireRole role="faculty"><PlanEditor key="new" /></RequireRole>} />
-            <Route path="/faculty/plans/:id/edit" element={<RequireRole role="faculty"><PlanEditor /></RequireRole>} />
+            {/* Writing plans is open to every staff role. */}
+            <Route path="/faculty" element={<FacultyHome />} />
+            <Route path="/faculty/new" element={<PlanEditor key="new" />} />
+            <Route path="/faculty/plans/:id/edit" element={<PlanEditor />} />
             <Route path="/education" element={<RequireRole role="education"><EducationHome /></RequireRole>} />
             <Route path="/education/faculty" element={<RequireRole role="education"><ByFacultyPage /></RequireRole>} />
             <Route path="/education/catalogue" element={<RequireRole role="education"><CatalogPage /></RequireRole>} />

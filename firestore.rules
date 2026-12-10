@@ -22,9 +22,6 @@ service cloud.firestore {
     function staffData() {
       return get(staffPath()).data;
     }
-    function isFaculty() {
-      return isStaff() && staffData().role == 'faculty';
-    }
     function isEducation() {
       return isStaff() && staffData().role == 'education';
     }
@@ -75,6 +72,8 @@ service cloud.firestore {
     }
 
     // ---- unit plans ----
+    // Anyone on the staff list can write plans; `faculty...` fields name the author.
+    // Education reviews every plan, including its own.
 
     function validPlan(id) {
       let d = request.resource.data;
@@ -103,10 +102,10 @@ service cloud.firestore {
     }
 
     match /plans/{id} {
-      allow read: if (isFaculty() && resource.data.facultyId == email())
+      allow read: if (isStaff() && resource.data.facultyId == email())
         || (isReviewer() && resource.data.status in ['submitted', 'reverted', 'accepted']);
 
-      allow create: if isFaculty() && validPlan(id)
+      allow create: if isStaff() && validPlan(id)
         && request.resource.data.facultyId == email()
         && request.resource.data.facultyEmail == email()
         && request.resource.data.facultyName == staffData().name
@@ -118,8 +117,8 @@ service cloud.firestore {
             && request.resource.data.history[0].by == staffData().name
             && request.resource.data.history[0].status == 'submitted');
 
-      // Faculty edit or submit their own plan while it is a draft or sent back.
-      allow update: if isFaculty() && validPlan(id)
+      // Authors edit or submit their own plan while it is a draft or sent back.
+      allow update: if isStaff() && validPlan(id)
         && resource.data.facultyId == email()
         && resource.data.status in ['draft', 'reverted']
         && request.resource.data.status in [resource.data.status, 'submitted']
@@ -136,7 +135,7 @@ service cloud.firestore {
         // The published copy exists exactly when the plan is marked as published.
         && isPublished(request.resource.data) == existsAfter(/databases/$(database)/documents/publishedPlans/$(id));
 
-      allow delete: if isFaculty() && resource.data.facultyId == email()
+      allow delete: if isStaff() && resource.data.facultyId == email()
         && resource.data.status in ['draft', 'reverted'];
     }
 

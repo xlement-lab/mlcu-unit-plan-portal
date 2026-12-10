@@ -5,7 +5,7 @@ import { activeUnits, wordCount } from './utils'
 export type Errors = Record<string, string>
 
 // "Letters and spaces only" in the spec, loosened to allow basic punctuation
-// because the spec's own examples use it (e.g. "Ms. Saphi"). Pending confirmation.
+// because the spec's own examples use it (e.g. "Ms. Name"). Pending confirmation.
 const TEXT = /^[A-Za-z .,'&()/-]*$/
 const TEXT_MSG = 'Letters, spaces and basic punctuation only'
 

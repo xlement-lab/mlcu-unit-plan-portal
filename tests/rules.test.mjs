@@ -174,3 +174,22 @@ test('sign-ins: people record only themselves, only education reads them', async
   await ok(getDocs(collection(as(EDU), 'signIns')))
   await ok(deleteDoc(doc(as(EDU), 'signIns', STUDENT)))
 })
+
+test('education and overview can write plans too', async () => {
+  for (const [email, name] of [[EDU, 'Edu'], [OVR, 'Ovr']]) {
+    const db = as(email)
+    const id = `by-${name}`
+    const mine = (over) => plan(id, { facultyId: email, facultyEmail: email, facultyName: name, ...over })
+    await ok(setDoc(doc(db, 'plans', id), mine()))
+    await ok(getDocs(query(collection(db, 'plans'), where('facultyId', '==', email))))
+    await no(getDoc(doc(as(email === EDU ? OVR : EDU), 'plans', id)))
+    await no(setDoc(doc(db, 'plans/forged'), plan('forged')))
+    await no(updateDoc(doc(db, 'plans', id), { status: 'accepted', history: [entry(name, 'accepted')] }))
+    await ok(setDoc(doc(db, 'plans', id), mine({ status: 'submitted', history: [entry(name, 'submitted')] })))
+    await no(updateDoc(doc(db, 'plans/draft'), { title: 'Not mine' }))
+
+    // Education may accept its own plan; Overview may not.
+    const accept = { status: 'accepted', history: [entry(name, 'submitted'), entry(name, 'accepted')] }
+    await (email === EDU ? ok : no)(updateDoc(doc(db, 'plans', id), accept))
+  }
+})

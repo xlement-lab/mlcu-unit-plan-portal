@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { SkillIcon } from '../components/SkillIcon'
 import { GRADUATE_ATTRIBUTES, MAX_COMPETENCIES, MAX_UNITS, SKILL_CATEGORIES, UNIT_DETAILS } from '../constants'
@@ -36,15 +36,24 @@ function normalise(plan: UnitPlan): UnitPlan {
 
 export function PlanEditor() {
   const { id } = useParams()
-  const { user, plans, catalog, saveDraft, submitPlan } = useStore()
+  const { user, myPlans, catalog, saveDraft, submitPlan } = useStore()
   const navigate = useNavigate()
-  const existing = plans.find((p) => p.id === id)
+  const existing = myPlans.find((p) => p.id === id)
   const [plan, setPlan] = useState<UnitPlan>(() => existing ?? emptyPlan(user!))
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
+  // Submitting shows the plan page before the server confirms the save. If the person has
+  // already moved on by then, don't pull them back.
+  const open = useRef(false)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
+    }
+  }, [])
 
   if (id && !existing) return <Navigate to="/faculty" replace />
-  if (existing && (existing.facultyId !== user?.id || !canFacultyEdit(existing))) {
+  if (existing && !canFacultyEdit(existing)) {
     return <Navigate to={`/plans/${existing.id}`} replace />
   }
 
@@ -70,6 +79,7 @@ export function PlanEditor() {
   const store = async (save: (plan: UnitPlan) => Promise<boolean>, next: string) => {
     setBusy(true)
     const saved = await save(normalise(plan))
+    if (!open.current) return
     setBusy(false)
     if (saved) navigate(next)
     else window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -148,10 +158,10 @@ export function PlanEditor() {
         <h2 className="section-title">Course details</h2>
         <div className="grid-2">
           <Field label="Title" error={errors.title} hint={`${counter(plan.title, 20)} · 2–20 characters`}>
-            <input value={plan.title} maxLength={20} onChange={(e) => set('title', e.target.value)} placeholder="Gender sensitization" />
+            <input value={plan.title} maxLength={20} onChange={(e) => set('title', e.target.value)} placeholder="Course title" />
           </Field>
           <Field label="Facilitator name" error={errors.facilitatorName} hint={`${counter(plan.facilitatorName, 50)} · 2–50 characters`}>
-            <input value={plan.facilitatorName} maxLength={50} onChange={(e) => set('facilitatorName', e.target.value)} placeholder="Ms. Saphi" />
+            <input value={plan.facilitatorName} maxLength={50} onChange={(e) => set('facilitatorName', e.target.value)} placeholder="Name" />
           </Field>
         </div>
         <Field label="Competencies" error={errors.competencies} hint={`${counter(plan.competencies, MAX_COMPETENCIES)} · What learners will be able to do`}>

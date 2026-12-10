@@ -8,11 +8,9 @@ import { Brand } from './Brand'
 import { Decor } from './Decor'
 import { ErrorBanner, Loading } from './Status'
 
+// Links for each role, shown before the ones every staff member has.
 const NAV: Record<StaffRole, { to: string; label: string }[]> = {
-  faculty: [
-    { to: '/faculty', label: 'My unit plans' },
-    { to: '/faculty/new', label: 'New unit plan' },
-  ],
+  faculty: [],
   education: [
     { to: '/education', label: 'Review queue' },
     { to: '/education/faculty', label: 'By faculty' },
@@ -42,10 +40,12 @@ export function Layout() {
       <Decor />
       <header className="topbar">
         <Brand to={`/${user.role}`} />
-        <nav className="nav">
+        <nav className="nav nav-row">
           {NAV[user.role].map((n) => (
             <NavLink key={n.to} to={n.to} end>{n.label}</NavLink>
           ))}
+          <NavLink to="/faculty" end>My unit plans</NavLink>
+          <NavLink to="/faculty/new">New unit plan</NavLink>
           <NavLink to="/">Published plans</NavLink>
         </nav>
         <div className="who">

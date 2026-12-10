@@ -10,6 +10,7 @@ import {
   setDoc,
   where,
   type FirestoreError,
+  type QueryConstraint,
 } from 'firebase/firestore'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { UNIVERSITY_DOMAIN } from './constants'
@@ -17,11 +18,12 @@ import { auth, db } from './firebase'
 import { DEFAULT_CATALOG } from './planDefaults'
 import { toPublished } from './publish'
 import { accountErrorMessage, closeSession, openGoogleSignIn, resolveUser, signInErrorMessage } from './session'
-import type { Catalog, HistoryEntry, PlanStatus, UnitPlan, User } from './types'
+import type { Catalog, HistoryEntry, PlanStatus, Role, UnitPlan, User } from './types'
 
 // All data access goes through here. firestore.rules decides what is allowed;
 // the queries below must stay within what each role may read.
 
+const canSeeSubmitted = (role: Role) => role === 'education' || role === 'overview'
 const REVIEWABLE: PlanStatus[] = ['submitted', 'reverted', 'accepted']
 const notAllowed = (email: string | null) =>
   `Unauthorized: ${email ?? 'this account'} is not a university account. Please sign in with your @${UNIVERSITY_DOMAIN} email.`
@@ -38,8 +40,10 @@ interface Store {
   /** Last failure to load or save, shown as a banner. */
   error: string
   clearError: () => void
-  /** Faculty: their own plans. Education and Overview: everything submitted. Viewers: none. */
-  plans: UnitPlan[]
+  /** Plans the user wrote, including drafts. Every staff role can write plans. */
+  myPlans: UnitPlan[]
+  /** Everything submitted by anyone. Only loaded for Education and Overview. */
+  submittedPlans: UnitPlan[]
   catalog: Catalog
   signIn: () => Promise<User | null>
   signInError: string
@@ -61,7 +65,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // undefined until Firebase has reported whether someone is signed in.
   const [user, setUser] = useState<User | null | undefined>(undefined)
   // null until the first load finishes.
-  const [plans, setPlans] = useState<UnitPlan[] | null>(null)
+  const [myPlans, setMyPlans] = useState<UnitPlan[] | null>(null)
+  const [submittedPlans, setSubmittedPlans] = useState<UnitPlan[] | null>(null)
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [error, setError] = useState('')
   const [signInError, setSignInError] = useState('')
@@ -107,25 +112,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         failed(e)
       },
     )
-    const stopPlans =
-      role === 'viewer'
-        ? undefined
-        : onSnapshot(
-            query(
-              collection(db, 'plans'),
-              role === 'faculty' ? where('facultyId', '==', userId) : where('status', 'in', REVIEWABLE),
-            ),
-            (snap) => setPlans(snap.docs.map((d) => d.data() as UnitPlan)),
-            (e) => {
-              setPlans([])
-              failed(e)
-            },
-          )
+    const watchPlans = (filter: QueryConstraint, set: (plans: UnitPlan[]) => void) =>
+      onSnapshot(
+        query(collection(db, 'plans'), filter),
+        (snap) => set(snap.docs.map((d) => d.data() as UnitPlan)),
+        (e) => {
+          set([])
+          failed(e)
+        },
+      )
+    const stopMine = role === 'viewer' ? undefined : watchPlans(where('facultyId', '==', userId), setMyPlans)
+    const stopSubmitted = canSeeSubmitted(role) ? watchPlans(where('status', 'in', REVIEWABLE), setSubmittedPlans) : undefined
 
     return () => {
       stopCatalog()
-      stopPlans?.()
-      setPlans(null)
+      stopMine?.()
+      stopSubmitted?.()
+      setMyPlans(null)
+      setSubmittedPlans(null)
       setCatalog(null)
       setError('')
     }
@@ -152,10 +156,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const store: Store = {
     user: user ?? null,
-    loading: user === undefined || (!!user && (!catalog || (role !== 'viewer' && !plans))),
+    loading: user === undefined || (!!user && (!catalog || (user.role !== 'viewer' && !myPlans) || (canSeeSubmitted(user.role) && !submittedPlans))),
     error,
     clearError: () => setError(''),
-    plans: plans ?? [],
+    myPlans: myPlans ?? [],
+    submittedPlans: submittedPlans ?? [],
     catalog: catalog ?? DEFAULT_CATALOG,
     signInError,
     checkingAccount,
