@@ -1,0 +1,143 @@
+rules_version = '2';
+
+// This file is what protects the data; checks in the app are only for convenience.
+// The university domain must match UNIVERSITY_DOMAIN in src/constants.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- who is asking ----
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function staffPath() {
+      return /databases/$(database)/documents/staff/$(email());
+    }
+    function isStaff() {
+      return signedIn() && exists(staffPath());
+    }
+    function staffData() {
+      return get(staffPath()).data;
+    }
+    function isFaculty() {
+      return isStaff() && staffData().role == 'faculty';
+    }
+    function isEducation() {
+      return isStaff() && staffData().role == 'education';
+    }
+    function isReviewer() {
+      return isStaff() && staffData().role in ['education', 'overview'];
+    }
+    // Anyone with a university account, plus anyone on the staff list.
+    function isMember() {
+      return signedIn() && (email().matches('[^@]+@mlcuniv[.]in') || isStaff());
+    }
+
+    // ---- staff list: {email} -> name and role ----
+
+    match /staff/{id} {
+      allow get: if signedIn() && (email() == id || isReviewer());
+      allow list: if isReviewer();
+      // Education manages staff but cannot change or remove itself, so it can't be locked out.
+      allow create, update: if isEducation() && id != email()
+        && id == id.lower() && id.matches('[^@/ ]+@[^@/ ]+')
+        && request.resource.data.keys().hasOnly(['name', 'role'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.role in ['faculty', 'education', 'overview'];
+      allow delete: if isEducation() && id != email();
+    }
+
+    // ---- option lists ----
+
+    match /config/catalog {
+      allow read: if isMember();
+      allow create, update: if isEducation()
+        && request.resource.data.keys().hasOnly(['departments', 'semesters', 'levels'])
+        && request.resource.data.departments is list
+        && request.resource.data.semesters is list
+        && request.resource.data.levels is list;
+    }
+
+    // ---- unit plans ----
+
+    function validPlan(id) {
+      let d = request.resource.data;
+      return d.id == id
+        && d.title is string && d.title.size() <= 20
+        && d.units is list && d.units.size() <= 8
+        && d.history is list
+        && (d.status != 'submitted' || d.title.size() >= 2);
+    }
+    // True when the write adds exactly one honest history entry, or none if the status is unchanged.
+    function historyKept() {
+      let before = resource.data.history;
+      let after = request.resource.data.history;
+      return request.resource.data.status == resource.data.status
+        ? after == before
+        : after.size() == before.size() + 1
+          && (before.size() == 0 || after[0:before.size()] == before)
+          && after[before.size()].by == staffData().name
+          && after[before.size()].status == request.resource.data.status;
+    }
+    function isPublished(data) {
+      return data.get('publishedAt', null) != null;
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    match /plans/{id} {
+      allow read: if (isFaculty() && resource.data.facultyId == email())
+        || (isReviewer() && resource.data.status in ['submitted', 'reverted', 'accepted']);
+
+      allow create: if isFaculty() && validPlan(id)
+        && request.resource.data.facultyId == email()
+        && request.resource.data.facultyEmail == email()
+        && request.resource.data.facultyName == staffData().name
+        && request.resource.data.status in ['draft', 'submitted']
+        && !request.resource.data.keys().hasAny(['publishedAt', 'reviewedAt', 'reviewNote'])
+        && (request.resource.data.status == 'draft'
+          ? request.resource.data.history.size() == 0
+          : request.resource.data.history.size() == 1
+            && request.resource.data.history[0].by == staffData().name
+            && request.resource.data.history[0].status == 'submitted');
+
+      // Faculty edit or submit their own plan while it is a draft or sent back.
+      allow update: if isFaculty() && validPlan(id)
+        && resource.data.facultyId == email()
+        && resource.data.status in ['draft', 'reverted']
+        && request.resource.data.status in [resource.data.status, 'submitted']
+        && !changed().hasAny(['id', 'facultyId', 'facultyName', 'facultyEmail', 'createdAt', 'reviewedAt', 'reviewNote', 'publishedAt'])
+        && historyKept();
+
+      // Education reviews and publishes, but cannot edit the plan's content.
+      allow update: if isEducation()
+        && changed().hasOnly(['status', 'updatedAt', 'reviewedAt', 'reviewNote', 'publishedAt', 'history'])
+        && ((resource.data.status == 'submitted' && request.resource.data.status in ['accepted', 'reverted'])
+          || (resource.data.status == 'accepted' && request.resource.data.status in ['accepted', 'reverted', 'submitted']))
+        && historyKept()
+        && (!isPublished(request.resource.data) || request.resource.data.status == 'accepted')
+        // The published copy exists exactly when the plan is marked as published.
+        && isPublished(request.resource.data) == existsAfter(/databases/$(database)/documents/publishedPlans/$(id));
+
+      allow delete: if isFaculty() && resource.data.facultyId == email()
+        && resource.data.status in ['draft', 'reverted'];
+    }
+
+    // ---- published copies, without review notes or history ----
+
+    match /publishedPlans/{id} {
+      allow read: if isMember();
+      allow create, update: if isEducation()
+        && !request.resource.data.keys().hasAny(['history', 'reviewNote', 'facultyEmail', 'facultyId'])
+        && getAfter(/databases/$(database)/documents/plans/$(id)).data.status == 'accepted'
+        && getAfter(/databases/$(database)/documents/plans/$(id)).data.get('publishedAt', null) == request.resource.data.publishedAt;
+      allow delete: if isEducation()
+        && getAfter(/databases/$(database)/documents/plans/$(id)).data.get('publishedAt', null) == null;
+    }
+  }
+}
