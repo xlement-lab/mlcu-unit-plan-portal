@@ -18,11 +18,10 @@ const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '')
 
 export default function App() {
   if (!firebaseConfigured) {
+    console.error('Firebase is not set up. Copy .env.example to .env and fill it in; see README.md.')
     return (
       <BrowserRouter basename={BASENAME}>
-        <AuthShell subtitle="Firebase is not set up yet.">
-          <p>Copy .env.example to .env, fill in your project&rsquo;s settings and restart. Steps are in README.md.</p>
-        </AuthShell>
+        <AuthShell subtitle="This site is not available right now.">{null}</AuthShell>
       </BrowserRouter>
     )
   }

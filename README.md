@@ -43,14 +43,22 @@ In the [Firebase console](https://console.firebase.google.com):
    npm run deploy:rules -- --project YOUR_PROJECT_ID
    ```
 
-6. Add the first Education account by hand, because only Education can add staff. In **Firestore > Data**, create a collection `staff` with a document whose **ID is the person's email in lower case**, and two string fields: `name`, and `role` set to `education`. That person can add everyone else on the Staff page.
+6. Add the first Education account by hand, because only Education can add staff. In **Firestore > Data**, create a collection `staff` with a document whose **ID is the person's email in lower case**, and two string fields: `name`, and `role` set to `education`. That person can add everyone else on the Staff page, either by email or by choosing a role for someone who has already signed in.
 
 `npm run dev` then runs the app against the real project.
 
 ## Deploy to GitHub Pages
 
-1. **Settings > Pages**: set **Source** to **GitHub Actions**.
-2. **Settings > Secrets and variables > Actions > Variables**: add the four `VITE_FIREBASE_...` values from `.env`. They identify the project and are visible in any Firebase web app, so they are not secrets.
-3. Push to `main`. [The workflow](.github/workflows/deploy.yml) builds and publishes the site.
+Once: in **Settings > Pages**, set **Source** to **Deploy from a branch** and choose `gh-pages`, `/ (root)`.
 
-The workflow does not publish security rules. After changing `firestore.rules`, run step 5 above again.
+Then, with `.env` filled in:
+
+```sh
+npm run deploy
+```
+
+This builds the app and pushes it to the `gh-pages` branch. It publishes whatever is in your folder, so commit first. The Firebase values from `.env` end up in the built site, which is expected: they identify the project and are not secrets.
+
+The build uses the repository name as its base path (`vite.config.ts`). It also copies `index.html` to `404.html`, so links such as `/view/123` open the app.
+
+Deploying does not publish security rules. After changing `firestore.rules`, run step 5 above again.

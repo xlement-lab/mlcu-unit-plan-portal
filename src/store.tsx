@@ -23,7 +23,8 @@ import type { Catalog, HistoryEntry, PlanStatus, UnitPlan, User } from './types'
 // the queries below must stay within what each role may read.
 
 const REVIEWABLE: PlanStatus[] = ['submitted', 'reverted', 'accepted']
-const NOT_ALLOWED = `Use your university Google account, ending in @${UNIVERSITY_DOMAIN}.`
+const notAllowed = (email: string | null) =>
+  `Unauthorized: ${email ?? 'this account'} is not a university account. Please sign in with your @${UNIVERSITY_DOMAIN} email.`
 
 const planRef = (id: string) => doc(db, 'plans', id)
 const publishedRef = (id: string) => doc(db, 'publishedPlans', id)
@@ -75,7 +76,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (account) {
         try {
           found = await resolveUser(account)
-          if (!found) setSignInError(NOT_ALLOWED)
+          if (!found) setSignInError(notAllowed(account.email))
         } catch (e) {
           console.error(e)
           setSignInError(accountErrorMessage(e))

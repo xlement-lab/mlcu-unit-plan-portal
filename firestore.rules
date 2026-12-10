@@ -51,6 +51,18 @@ service cloud.firestore {
       allow delete: if isEducation() && id != email();
     }
 
+    // ---- people who signed in without a staff role: {email} -> name and time ----
+    // Lets Education pick them from a list. Only Education can see it.
+
+    match /signIns/{id} {
+      allow read, delete: if isEducation();
+      // People can only record themselves, under the name on their Google account.
+      allow create, update: if isMember() && id == email()
+        && request.resource.data.keys().hasOnly(['name', 'lastSignIn'])
+        && request.resource.data.name == request.auth.token.get('name', email())
+        && request.resource.data.lastSignIn == request.time;
+    }
+
     // ---- option lists ----
 
     match /config/catalog {

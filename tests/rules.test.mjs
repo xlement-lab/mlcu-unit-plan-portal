@@ -1,7 +1,7 @@
 import { after, before, beforeEach, test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore'
 
 const ok = assertSucceeds
 const no = assertFails
@@ -156,4 +156,21 @@ test('education manages staff but not itself', async () => {
   await ok(deleteDoc(doc(db, 'staff', FAC2)))
   await ok(getDocs(collection(as(OVR), 'staff')))
   for (const e of [FAC, OVR]) await no(setDoc(doc(as(e), 'staff', e), { name: 'X', role: 'education' }))
+})
+
+test('sign-ins: people record only themselves, only education reads them', async () => {
+  const me = (email, name) => env.authenticatedContext(email, { email, email_verified: true, name }).firestore()
+  const entryFor = (name) => ({ name, lastSignIn: serverTimestamp() })
+  const db = me(STUDENT, 'Stu')
+  await ok(setDoc(doc(db, 'signIns', STUDENT), entryFor('Stu')))
+  await ok(setDoc(doc(db, 'signIns', STUDENT), entryFor('Stu')))
+  await no(setDoc(doc(db, 'signIns', STUDENT), entryFor('The Dean')))
+  await no(setDoc(doc(db, 'signIns', STUDENT), { ...entryFor('Stu'), role: 'education' }))
+  await no(setDoc(doc(db, 'signIns', STUDENT), { name: 'Stu', lastSignIn: new Date(0) }))
+  await no(setDoc(doc(db, 'signIns', 'other@mlcuniv.in'), entryFor('Stu')))
+  await no(setDoc(doc(me('x@gmail.com', 'X'), 'signIns/x@gmail.com'), entryFor('X')))
+  for (const reader of [db, as(FAC), as(OVR), anon()]) await no(getDocs(collection(reader, 'signIns')))
+  await no(deleteDoc(doc(db, 'signIns', STUDENT)))
+  await ok(getDocs(collection(as(EDU), 'signIns')))
+  await ok(deleteDoc(doc(as(EDU), 'signIns', STUDENT)))
 })

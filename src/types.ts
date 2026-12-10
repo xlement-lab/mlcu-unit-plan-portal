@@ -1,3 +1,5 @@
+import type { Timestamp } from 'firebase/firestore'
+
 export type StaffRole = 'faculty' | 'education' | 'overview'
 
 /** Viewers (e.g. students) sign in with a university email and only see published plans. */
@@ -105,4 +107,11 @@ export interface StaffMember {
   email: string
   name: string
   role: StaffRole
+}
+
+/** A university account that signed in without being on the staff list. */
+export interface SignIn {
+  email: string
+  name: string
+  lastSignIn: Timestamp
 }

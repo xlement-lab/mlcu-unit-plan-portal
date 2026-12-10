@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "homepage": "https://xlement-lab.github.io/mlcu-unit-plan-portal",
   "scripts": {
     "dev": "vite",
     "dev:emulator": "firebase emulators:exec --ui --project demo-unit-plan \"node dev/seed.ts && vite --mode emulator\"",
@@ -10,7 +11,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:rules": "firebase emulators:exec --only firestore --project demo-unit-plan-rules \"node --test tests/rules.test.mjs\"",
-    "deploy:rules": "firebase deploy --only firestore:rules"
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "predeploy": "npm run build && cp dist/index.html dist/404.html",
+    "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "firebase": "^13.5.0",
@@ -25,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "firebase-tools": "^15.39.0",
+    "gh-pages": "^6.3.0",
     "oxlint": "^1.88.0",
     "typescript": "~6.0.3",
     "vite": "^8.3.4"
