@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://xlement-lab.github.io/mlcu-unit-plan-portal",
+  "homepage": "https://unit-plan.mlcuniv.in",
   "scripts": {
     "dev": "vite",
     "dev:emulator": "firebase emulators:exec --ui --project demo-unit-plan \"node dev/seed.ts && vite --mode emulator\"",

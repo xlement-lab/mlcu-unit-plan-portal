@@ -33,7 +33,7 @@ Open http://localhost:5173 and choose a sample account in the sign-in window. Ch
 In the [Firebase console](https://console.firebase.google.com):
 
 1. **Authentication > Sign-in method**: enable **Google**.
-2. **Authentication > Settings > Authorised domains**: add `xlement-lab.github.io`.
+2. **Authentication > Settings > Authorised domains**: add `unit-plan.mlcuniv.in`.
 3. **Firestore Database**: create a database in **production mode**. The location cannot be changed later; `asia-south1` is Mumbai.
 4. **Project settings > General > Your apps**: add a **Web app** and copy its settings into `.env` (see [.env.example](.env.example)).
 5. Publish the security rules:
@@ -59,6 +59,6 @@ npm run deploy
 
 This builds the app and pushes it to the `gh-pages` branch. It publishes whatever is in your folder, so commit first. The Firebase values from `.env` end up in the built site, which is expected: they identify the project and are not secrets.
 
-The build uses the repository name as its base path (`vite.config.ts`). It also copies `index.html` to `404.html`, so links such as `/view/123` open the app.
+The site is served at https://unit-plan.mlcuniv.in. Keep `public/CNAME`: each deploy replaces the `gh-pages` branch, and without that file GitHub would disconnect the domain. The deploy also copies `index.html` to `404.html`, so links such as `/view/123` open the app.
 
 Deploying does not publish security rules. After changing `firestore.rules`, run step 5 above again.
