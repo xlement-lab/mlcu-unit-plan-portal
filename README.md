@@ -11,9 +11,10 @@ React + TypeScript + Vite, with Firebase Authentication (Google) and Cloud Fires
 | Any `@mlcuniv.in` Google account | Browse published plans |
 | Faculty | Also write and submit their own unit plans |
 | Education | Also review every plan, including their own, publish, and manage the catalogue and staff list |
+| Portal Admin | Everything Education can do. Only set in the Firebase console, never in the app |
 | Overview | Also read every submitted plan |
 
-Every staff role can write unit plans. The last three roles come from the staff list (`staff/{email}` in Firestore). [firestore.rules](firestore.rules) enforces all of this. The university domain is set there and in `UNIVERSITY_DOMAIN` in [src/constants.ts](src/constants.ts); keep the two the same.
+Every staff role can write unit plans. All roles except the first come from the staff list (`staff/{email}` in Firestore). [firestore.rules](firestore.rules) enforces all of this. The university domain is set there and in `UNIVERSITY_DOMAIN` in [src/constants.ts](src/constants.ts); keep the two the same.
 
 ## Run locally with sample data
 
@@ -43,7 +44,7 @@ In the [Firebase console](https://console.firebase.google.com):
    npm run deploy:rules -- --project YOUR_PROJECT_ID
    ```
 
-6. Add the first Education account by hand, because only Education can add staff. In **Firestore > Data**, create a collection `staff` with a document whose **ID is the person's email in lower case**, and two string fields: `name`, and `role` set to `education`. That person can add everyone else on the Staff page, either by email or by choosing a role for someone who has already signed in.
+6. Add the Portal Admin by hand. The app never offers this role, and the rules refuse it. In **Firestore > Data**, create a collection `staff` with a document whose **ID is the person's email in lower case**, and two string fields: `name`, and `role` set to `admin`. Everyone else signs in once and then appears on the Staff page, where Education or a Portal Admin chooses their role.
 
 `npm run dev` then runs the app against the real project.
 

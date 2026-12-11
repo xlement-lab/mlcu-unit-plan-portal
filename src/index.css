@@ -222,6 +222,7 @@ textarea {
 }
 .role-faculty { background: #e6f0d0; color: #4d6a1a; }
 .role-education { background: #fbe9cf; color: #8a5a12; }
+.role-admin { background: #ece0f3; color: #643a80; }
 .role-overview { background: #dfe8f3; color: #2f5880; }
 
 .status {
@@ -283,8 +284,7 @@ textarea {
 .person-actions { display: flex; align-items: center; gap: 8px; }
 .person-actions select { width: auto; padding: 6px 10px; }
 .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px 14px 6px; border-top: 1px solid var(--line); }
-.staff-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; align-items: end; }
-.staff-add .btn { margin-bottom: 12px; justify-content: center; }
+.load-older { margin-top: 10px; }
 
 /* ---------- plan list ---------- */
 .plan-list { display: grid; gap: 12px; }

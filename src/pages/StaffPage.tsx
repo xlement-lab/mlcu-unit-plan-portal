@@ -1,26 +1,27 @@
 import { deleteDoc, doc, setDoc } from 'firebase/firestore'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Pager } from '../components/Pager'
 import { Loading } from '../components/Status'
-import { UNIVERSITY_DOMAIN } from '../constants'
+import { ROLE_LABELS } from '../constants'
 import { db } from '../firebase'
 import { useStore } from '../store'
-import type { SignIn, StaffMember, StaffRole } from '../types'
-import { RECENT_SIGN_INS, useRecentSignIns, useStaff } from '../useCollection'
+import type { AssignableRole, SignIn, StaffMember } from '../types'
+import { SIGN_INS_STEP, useRecentSignIns, useStaff } from '../useCollection'
 import { formatDate } from '../utils'
 
 const PAGE_SIZE = 10
 
-const ROLES: { value: StaffRole; label: string }[] = [
-  { value: 'faculty', label: 'Faculty' },
-  { value: 'education', label: 'Education' },
-  { value: 'overview', label: 'Overview' },
-]
+// Portal Admin is left out on purpose: it is only set in the Firebase console.
+const ROLES: AssignableRole[] = ['faculty', 'education', 'overview']
 
-function RoleSelect({ value, disabled, label, onChange }: { value: StaffRole; disabled?: boolean; label: string; onChange: (r: StaffRole) => void }) {
+function RoleOptions() {
+  return ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)
+}
+
+function RoleSelect({ value, disabled, label, onChange }: { value: AssignableRole; disabled?: boolean; label: string; onChange: (r: AssignableRole) => void }) {
   return (
-    <select value={value} disabled={disabled} aria-label={label} onChange={(e) => onChange(e.target.value as StaffRole)}>
-      {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+    <select value={value} disabled={disabled} aria-label={label} onChange={(e) => onChange(e.target.value as AssignableRole)}>
+      <RoleOptions />
     </select>
   )
 }
@@ -32,6 +33,7 @@ function PeopleList<T extends { name: string; email: string }>({
   people,
   empty,
   filter,
+  footer,
   children,
 }: {
   title: string
@@ -40,6 +42,8 @@ function PeopleList<T extends { name: string; email: string }>({
   empty: string
   /** An extra control shown beside the search box. */
   filter?: ReactNode
+  /** Shown under the list. */
+  footer?: ReactNode
   /** Renders the details and controls on the right of a person's row. */
   children: (person: T) => ReactNode
 }) {
@@ -84,6 +88,7 @@ function PeopleList<T extends { name: string; email: string }>({
         </ul>
       )}
       <Pager page={current} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} />
+      {footer}
     </section>
   )
 }
@@ -91,12 +96,9 @@ function PeopleList<T extends { name: string; email: string }>({
 export function StaffPage() {
   const { user } = useStore()
   const { items, loading, failed } = useStaff()
-  const signIns = useRecentSignIns()
-  const [roleFilter, setRoleFilter] = useState<StaffRole | ''>('')
-  const [adding, setAdding] = useState(false)
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState<StaffRole>('faculty')
+  const [signInCount, setSignInCount] = useState(SIGN_INS_STEP)
+  const signIns = useRecentSignIns(signInCount)
+  const [roleFilter, setRoleFilter] = useState<AssignableRole | ''>('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -117,9 +119,8 @@ export function StaffPage() {
 
   const put = (s: StaffMember) => attempt(() => setDoc(doc(db, 'staff', s.email), { name: s.name, role: s.role }))
 
-  const giveRole = (p: SignIn, newRole: StaffRole) => {
-    const label = ROLES.find((r) => r.value === newRole)!.label
-    if (!confirm(`Give ${p.name} (${p.email}) the ${label} role?`)) return
+  const giveRole = (p: SignIn, newRole: AssignableRole) => {
+    if (!confirm(`Give ${p.name} (${p.email}) the ${ROLE_LABELS[newRole]} role?`)) return
     // Their sign-in record stays, hidden while they are staff, so removing the role lists them again.
     void put({ email: p.email, name: p.name, role: newRole })
   }
@@ -127,19 +128,6 @@ export function StaffPage() {
   const removeRole = (s: StaffMember) => {
     if (!confirm(`Remove the role from ${s.name} (${s.email})? They will only be able to browse published plans. Their own unit plans are kept.`)) return
     void attempt(() => deleteDoc(doc(db, 'staff', s.email)))
-  }
-
-  const add = async (e: FormEvent) => {
-    e.preventDefault()
-    const id = email.trim().toLowerCase()
-    if (!name.trim()) return setError('Enter a name.')
-    if (items.some((s) => s.email === id)) return setError(`${id} is already on the list.`)
-    if (!id.endsWith(`@${UNIVERSITY_DOMAIN}`) && !confirm(`${id} is not a university address. Give it staff access anyway?`)) return
-    if (await put({ email: id, name: name.trim(), role })) {
-      setName('')
-      setEmail('')
-      setAdding(false)
-    }
   }
 
   if (loading) return <Loading />
@@ -156,30 +144,10 @@ export function StaffPage() {
         <div>
           <h1 className="page-title">Staff</h1>
           <p className="muted">Who can use Faculty login, and what they can do. Every role can also write unit plans. Everyone else with a university account can only browse.</p>
+          <p className="muted">To add someone, ask them to sign in once. They then appear on the right, where you choose their role.</p>
         </div>
-        <button className="btn btn-primary" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
-          {adding ? 'Close' : '+ Add by email'}
-        </button>
       </div>
       {(error || failed) && <p className="note note-error" role="alert">{error || 'Could not load the staff list. Refresh to try again.'}</p>}
-
-      {adding && (
-        <form className="panel staff-add" onSubmit={add}>
-          <label className="field">
-            <span className="field-label">Name</span>
-            <input required autoFocus maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <label className="field">
-            <span className="field-label">Google account email</span>
-            <input type="email" required value={email} placeholder={`name@${UNIVERSITY_DOMAIN}`} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <div className="field">
-            <span className="field-label">Role</span>
-            <RoleSelect value={role} label="Role" onChange={setRole} />
-          </div>
-          <button className="btn btn-primary" disabled={busy || failed}>Add</button>
-        </form>
-      )}
 
       <div className="people-columns">
         <PeopleList
@@ -189,15 +157,17 @@ export function StaffPage() {
           people={staff}
           empty={roleFilter ? 'Nobody has this role.' : 'No staff yet.'}
           filter={
-            <select value={roleFilter} aria-label="Filter by role" onChange={(e) => setRoleFilter(e.target.value as StaffRole | '')}>
+            <select value={roleFilter} aria-label="Filter by role" onChange={(e) => setRoleFilter(e.target.value as AssignableRole | '')}>
               <option value="">All roles</option>
-              {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+              <RoleOptions />
             </select>
           }
         >
           {(s) =>
             s.email === user?.email ? (
-              <span className="muted small">{ROLES.find((r) => r.value === s.role)?.label} (you)</span>
+              <span className="muted small">{ROLE_LABELS[s.role]} (you)</span>
+            ) : s.role === 'admin' ? (
+              <span className="muted small">{ROLE_LABELS.admin}</span>
             ) : (
               <>
                 <RoleSelect value={s.role} label={`Role for ${s.name}`} disabled={busy} onChange={(r) => void put({ ...s, role: r })} />
@@ -209,22 +179,27 @@ export function StaffPage() {
 
         <PeopleList
           title="Signed in, no role"
-          note={`The last ${RECENT_SIGN_INS} people who can only browse, including students.`}
+          note="People who can only browse, including students. Most recent first."
           people={waiting}
           empty={
             signIns.failed
-              ? 'Could not load this list. You can still add people by email.'
+              ? 'Could not load this list. Refresh to try again.'
               : signIns.loading
                 ? 'Loading…'
                 : 'Nobody yet. People appear here after they sign in.'
+          }
+          footer={
+            signIns.items.length >= signInCount && (
+              <button className="btn btn-sm load-older" onClick={() => setSignInCount((n) => n + SIGN_INS_STEP)}>Load older sign-ins</button>
+            )
           }
         >
           {(p) => (
             <>
               <span className="muted small">{formatDate(p.lastSignIn?.toDate().toISOString())}</span>
-              <select value="" disabled={busy} aria-label={`Give ${p.name} a role`} onChange={(e) => giveRole(p, e.target.value as StaffRole)}>
+              <select value="" disabled={busy} aria-label={`Give ${p.name} a role`} onChange={(e) => giveRole(p, e.target.value as AssignableRole)}>
                 <option value="">Choose role…</option>
-                {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                <RoleOptions />
               </select>
             </>
           )}

@@ -22,11 +22,13 @@ service cloud.firestore {
     function staffData() {
       return get(staffPath()).data;
     }
-    function isEducation() {
-      return isStaff() && staffData().role == 'education';
+    // Education and Portal Admin can do the same things. The admin role can only be
+    // given, changed or removed in the Firebase console, never through the app.
+    function isManager() {
+      return isStaff() && staffData().role in ['education', 'admin'];
     }
     function isReviewer() {
-      return isStaff() && staffData().role in ['education', 'overview'];
+      return isStaff() && staffData().role in ['education', 'admin', 'overview'];
     }
     // Anyone with a university account, plus anyone on the staff list.
     function isMember() {
@@ -38,21 +40,22 @@ service cloud.firestore {
     match /staff/{id} {
       allow get: if signedIn() && (email() == id || isReviewer());
       allow list: if isReviewer();
-      // Education manages staff but cannot change or remove itself, so it can't be locked out.
-      allow create, update: if isEducation() && id != email()
+      // Managers cannot change or remove themselves, so they can't be locked out by mistake.
+      allow create, update: if isManager() && id != email()
         && id == id.lower() && id.matches('[^@/ ]+@[^@/ ]+')
         && request.resource.data.keys().hasOnly(['name', 'role'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
-        && request.resource.data.role in ['faculty', 'education', 'overview'];
-      allow delete: if isEducation() && id != email();
+        && request.resource.data.role in ['faculty', 'education', 'overview']
+        && (resource == null || resource.data.role != 'admin');
+      allow delete: if isManager() && id != email() && resource.data.role != 'admin';
     }
 
     // ---- people who signed in without a staff role: {email} -> name and time ----
-    // Lets Education pick them from a list. Only Education can see it.
+    // Lets managers pick them from a list. Only managers can see it.
 
     match /signIns/{id} {
-      allow read, delete: if isEducation();
+      allow read, delete: if isManager();
       // People can only record themselves, under the name on their Google account.
       allow create, update: if isMember() && id == email()
         && request.resource.data.keys().hasOnly(['name', 'lastSignIn'])
@@ -64,7 +67,7 @@ service cloud.firestore {
 
     match /config/catalog {
       allow read: if isMember();
-      allow create, update: if isEducation()
+      allow create, update: if isManager()
         && request.resource.data.keys().hasOnly(['departments', 'semesters', 'levels'])
         && request.resource.data.departments is list
         && request.resource.data.semesters is list
@@ -73,7 +76,7 @@ service cloud.firestore {
 
     // ---- unit plans ----
     // Anyone on the staff list can write plans; `faculty...` fields name the author.
-    // Education reviews every plan, including its own.
+    // Managers review every plan, including their own.
 
     function validPlan(id) {
       let d = request.resource.data;
@@ -125,8 +128,8 @@ service cloud.firestore {
         && !changed().hasAny(['id', 'facultyId', 'facultyName', 'facultyEmail', 'createdAt', 'reviewedAt', 'reviewNote', 'publishedAt'])
         && historyKept();
 
-      // Education reviews and publishes, but cannot edit the plan's content.
-      allow update: if isEducation()
+      // Managers review and publish, but cannot edit the plan's content.
+      allow update: if isManager()
         && changed().hasOnly(['status', 'updatedAt', 'reviewedAt', 'reviewNote', 'publishedAt', 'history'])
         && ((resource.data.status == 'submitted' && request.resource.data.status in ['accepted', 'reverted'])
           || (resource.data.status == 'accepted' && request.resource.data.status in ['accepted', 'reverted', 'submitted']))
@@ -143,11 +146,11 @@ service cloud.firestore {
 
     match /publishedPlans/{id} {
       allow read: if isMember();
-      allow create, update: if isEducation()
+      allow create, update: if isManager()
         && !request.resource.data.keys().hasAny(['history', 'reviewNote', 'facultyEmail', 'facultyId'])
         && getAfter(/databases/$(database)/documents/plans/$(id)).data.status == 'accepted'
         && getAfter(/databases/$(database)/documents/plans/$(id)).data.get('publishedAt', null) == request.resource.data.publishedAt;
-      allow delete: if isEducation()
+      allow delete: if isManager()
         && getAfter(/databases/$(database)/documents/plans/$(id)).data.get('publishedAt', null) == null;
     }
   }

@@ -17,13 +17,14 @@ import { UNIVERSITY_DOMAIN } from './constants'
 import { auth, db } from './firebase'
 import { DEFAULT_CATALOG } from './planDefaults'
 import { toPublished } from './publish'
+import { isManager } from './utils'
 import { accountErrorMessage, closeSession, openGoogleSignIn, resolveUser, signInErrorMessage } from './session'
 import type { Catalog, HistoryEntry, PlanStatus, Role, UnitPlan, User } from './types'
 
 // All data access goes through here. firestore.rules decides what is allowed;
 // the queries below must stay within what each role may read.
 
-const canSeeSubmitted = (role: Role) => role === 'education' || role === 'overview'
+const canSeeSubmitted = (role: Role) => isManager(role) || role === 'overview'
 const REVIEWABLE: PlanStatus[] = ['submitted', 'reverted', 'accepted']
 const notAllowed = (email: string | null) =>
   `Unauthorized: ${email ?? 'this account'} is not a university account. Please sign in with your @${UNIVERSITY_DOMAIN} email.`
@@ -42,7 +43,7 @@ interface Store {
   clearError: () => void
   /** Plans the user wrote, including drafts. Every staff role can write plans. */
   myPlans: UnitPlan[]
-  /** Everything submitted by anyone. Only loaded for Education and Overview. */
+  /** Everything submitted by anyone. Only loaded for Education, Portal Admin and Overview. */
   submittedPlans: UnitPlan[]
   catalog: Catalog
   signIn: () => Promise<User | null>

@@ -1,6 +1,10 @@
 import type { Timestamp } from 'firebase/firestore'
 
-export type StaffRole = 'faculty' | 'education' | 'overview'
+/** Roles that can be given on the Staff page. */
+export type AssignableRole = 'faculty' | 'education' | 'overview'
+
+/** 'admin' is shown as Portal Admin. It has Education's access and is only set in the Firebase console. */
+export type StaffRole = AssignableRole | 'admin'
 
 /** Viewers (e.g. students) sign in with a university email and only see published plans. */
 export type Role = StaffRole | 'viewer'

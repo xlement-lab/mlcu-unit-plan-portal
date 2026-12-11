@@ -7,6 +7,7 @@ export const STAFF: StaffMember[] = [
   { name: 'Faculty Two', email: 'faculty2@mlcuniv.in', role: 'faculty' },
   { name: 'Education Office', email: 'education@mlcuniv.in', role: 'education' },
   { name: 'Overview Office', email: 'overview@mlcuniv.in', role: 'overview' },
+  { name: 'Portal Admin', email: 'admin@mlcuniv.in', role: 'admin' },
 ]
 
 type Details = Omit<Unit, 'id' | 'name' | 'subUnits'>

@@ -1,4 +1,4 @@
-import type { PlanStatus, SkillCategory, Unit } from './types'
+import type { PlanStatus, SkillCategory, StaffRole, Unit } from './types'
 
 /** Must match the domain in firestore.rules, which is what actually enforces it. */
 export const UNIVERSITY_DOMAIN = 'mlcuniv.in'
@@ -19,6 +19,13 @@ export const UNIT_COLORS = [
 ]
 
 export const MAX_UNITS = UNIT_COLORS.length
+
+export const ROLE_LABELS: Record<StaffRole, string> = {
+  faculty: 'Faculty',
+  education: 'Education',
+  overview: 'Overview',
+  admin: 'Portal Admin',
+}
 
 export const MAX_COMPETENCIES = 200
 

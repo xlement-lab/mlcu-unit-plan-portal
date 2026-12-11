@@ -4,7 +4,7 @@ import { OverviewSheet, SkillsSheet } from '../components/PlanSheets'
 import { StatusBadge } from '../components/StatusBadge'
 import { STATUS_LABELS } from '../constants'
 import { useStore } from '../store'
-import { canFacultyEdit, formatDate, homePath } from '../utils'
+import { canFacultyEdit, formatDate, homePath, isManager } from '../utils'
 
 export function PlanPage() {
   const { id } = useParams()
@@ -21,7 +21,7 @@ export function PlanPage() {
   if (!plan || !user) return <Navigate to="/" replace />
 
   const back = own ? '/faculty' : homePath(user.role)
-  const canReview = user.role === 'education' && (plan.status === 'submitted' || plan.status === 'accepted')
+  const canReview = isManager(user.role) && (plan.status === 'submitted' || plan.status === 'accepted')
   // Education can withdraw an earlier acceptance; a reason is kept in the history.
   const reopening = plan.status === 'accepted'
 
@@ -69,7 +69,7 @@ export function PlanPage() {
         </p>
       )}
 
-      {plan.status === 'accepted' && (user.role === 'education' || plan.publishedAt) && (
+      {plan.status === 'accepted' && (isManager(user.role) || plan.publishedAt) && (
         <section className="panel publish-box">
           <div>
             <h2 className="section-title">Publishing</h2>
@@ -84,7 +84,7 @@ export function PlanPage() {
               )}
             </p>
           </div>
-          {user.role === 'education' && (
+          {isManager(user.role) && (
             <button
               className={`btn ${plan.publishedAt ? 'btn-ghost' : 'btn-primary'}`}
               disabled={busy}

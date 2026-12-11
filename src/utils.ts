@@ -11,7 +11,11 @@ export function formatDate(iso?: string) {
   })
 }
 
-export const homePath = (role: Role) => (role === 'viewer' ? '/' : `/${role}`)
+/** Roles that review plans and manage staff and the catalogue. */
+export const isManager = (role: Role) => role === 'education' || role === 'admin'
+
+/** Portal Admin shares Education's pages. */
+export const homePath = (role: Role) => (role === 'viewer' ? '/' : isManager(role) ? '/education' : `/${role}`)
 
 export const unitColor = (index: number) => UNIT_COLORS[index % UNIT_COLORS.length]
 

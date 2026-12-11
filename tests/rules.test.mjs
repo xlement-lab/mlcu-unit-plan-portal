@@ -193,3 +193,35 @@ test('education and overview can write plans too', async () => {
     await (email === EDU ? ok : no)(updateDoc(doc(db, 'plans', id), accept))
   }
 })
+
+test('portal admin does what education does, and the admin role is never set from the app', async () => {
+  const ADM = 'adm@mlcuniv.in'
+  const ADM2 = 'adm2@mlcuniv.in'
+  await env.withSecurityRulesDisabled(async (c) => {
+    for (const e of [ADM, ADM2]) await setDoc(doc(c.firestore(), 'staff', e), { name: 'Adm', role: 'admin' })
+  })
+  const db = as(ADM)
+  await ok(getDocs(query(collection(db, 'plans'), where('status', 'in', ['submitted', 'reverted', 'accepted']))))
+  await no(getDoc(doc(db, 'plans/draft')))
+  await ok(getDocs(collection(db, 'signIns')))
+  await ok(setDoc(doc(db, 'config/catalog'), { departments: [], semesters: [], levels: [] }))
+  await ok(updateDoc(doc(db, 'plans/sent'), { status: 'accepted', reviewedAt: 'r', history: [...sent, entry('Adm', 'accepted')] }))
+  const b = writeBatch(db)
+  b.update(doc(db, 'plans/acc'), { publishedAt: 'now' })
+  b.set(doc(db, 'publishedPlans/acc'), { id: 'acc', title: 'Title', publishedAt: 'now' })
+  await ok(b.commit())
+
+  const edu = as(EDU)
+  await no(setDoc(doc(edu, 'staff/new@mlcuniv.in'), { name: 'N', role: 'admin' }))
+  await no(setDoc(doc(edu, 'staff', FAC), { name: 'Fac', role: 'admin' }))
+  await no(setDoc(doc(edu, 'staff', ADM), { name: 'Adm', role: 'faculty' }))
+  await no(deleteDoc(doc(edu, 'staff', ADM)))
+  await no(setDoc(doc(db, 'staff', ADM), { name: 'Adm', role: 'faculty' }))
+  await no(deleteDoc(doc(db, 'staff', ADM)))
+  await no(setDoc(doc(db, 'staff', FAC), { name: 'Fac', role: 'admin' }))
+  await no(setDoc(doc(db, 'staff/new@mlcuniv.in'), { name: 'N', role: 'admin' }))
+  await no(setDoc(doc(db, 'staff', ADM2), { name: 'Adm', role: 'faculty' }))
+  await no(deleteDoc(doc(db, 'staff', ADM2)))
+  await ok(setDoc(doc(db, 'staff', EDU), { name: 'Edu', role: 'faculty' }))
+  await ok(deleteDoc(doc(db, 'staff', FAC2)))
+})
