@@ -1,6 +1,6 @@
-import { MAX_COMPETENCIES, MAX_UNITS, SKILL_CATEGORIES, UNIT_DETAILS } from './constants'
+import { FRAMEWORK_TEXT, MAX_COMPETENCIES, MAX_UNITS, UNIT_DETAILS } from './constants'
 import type { UnitPlan } from './types'
-import { activeUnits, wordCount } from './utils'
+import { activeUnits } from './utils'
 
 export type Errors = Record<string, string>
 
@@ -36,14 +36,18 @@ export function validatePlan(plan: UnitPlan): Errors {
   num(e, 'credits', plan.credits)
   num(e, 'totalHours', plan.totalHours)
   num(e, 'unitsCount', plan.unitsCount)
-  num(e, 'practicalHours', plan.practicalHours)
   if (plan.unitsCount && plan.unitsCount > MAX_UNITS) e.unitsCount = `This mock-up supports up to ${MAX_UNITS} units`
 
   activeUnits(plan).forEach((unit, i) => {
     const p = `units.${i}`
     text(e, `${p}.name`, unit.name, 20, 50)
-    unit.subUnits.forEach((sub, j) => text(e, `${p}.subUnits.${j}`, sub, 20, 100))
-    // Not limited to TEXT: these need digits, line breaks and links.
+    num(e, `${p}.totalHours`, unit.totalHours)
+    num(e, `${p}.theoryHours`, unit.theoryHours)
+    if (unit.totalHours !== null && unit.theoryHours !== null && unit.theoryHours > unit.totalHours) {
+      e[`${p}.theoryHours`] = 'Cannot be more than total hours'
+    }
+    if (unit.skills.length === 0) e[`${p}.skills`] = 'Pick at least one'
+    // Not limited to TEXT: these may need digits.
     for (const { key, max } of UNIT_DETAILS) {
       const v = unit[key].trim()
       if (!v) e[`${p}.${key}`] = 'Required'
@@ -51,13 +55,14 @@ export function validatePlan(plan: UnitPlan): Errors {
     }
   })
 
-  for (const { key } of SKILL_CATEGORIES) {
-    const items = plan.skills[key]
-    const words = items.reduce((n, item) => n + wordCount(item.text), 0)
-    if (items.length === 0) e[`skills.${key}`] = 'Add at least one'
-    else if (words > 50) e[`skills.${key}`] = `Max 50 words (now ${words})`
-    else if (items.some((item) => !item.text.trim())) e[`skills.${key}`] = 'Remove or fill empty items'
-    else if (items.some((item) => !TEXT.test(item.text))) e[`skills.${key}`] = TEXT_MSG
+  const f = plan.framework
+  if (f.skills.length === 0) e['framework.skills'] = 'Pick at least one'
+  if (!f.wefLevel) e['framework.wefLevel'] = 'Required'
+  if (!f.nheqfLevel) e['framework.nheqfLevel'] = 'Required'
+  for (const { key, max } of FRAMEWORK_TEXT) {
+    const value = f[key].trim()
+    if (!value) e[`framework.${key}`] = 'Required'
+    else if (value.length > max) e[`framework.${key}`] = `Max ${max} characters`
   }
 
   return e

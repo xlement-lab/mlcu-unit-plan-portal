@@ -13,8 +13,7 @@ export const toPublished = (plan: UnitPlan, publishedAt: string): PublishedPlan 
   credits: plan.credits,
   totalHours: plan.totalHours,
   unitsCount: plan.unitsCount,
-  practicalHours: plan.practicalHours,
   units: plan.units,
-  skills: plan.skills,
+  framework: plan.framework,
   publishedAt,
 })

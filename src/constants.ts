@@ -1,4 +1,4 @@
-import type { PlanStatus, SkillCategory, StaffRole, Unit } from './types'
+import type { PlanStatus, StaffRole, WefLevel } from './types'
 
 /** Must match the domain in firestore.rules, which is what actually enforces it. */
 export const UNIVERSITY_DOMAIN = 'mlcuniv.in'
@@ -29,42 +29,36 @@ export const ROLE_LABELS: Record<StaffRole, string> = {
 
 export const MAX_COMPETENCIES = 200
 
-export type UnitDetailKey = Exclude<keyof Unit, 'id' | 'name' | 'subUnits'>
+/** Every unit is worth this many credits. */
+export const UNIT_CREDITS = 1
 
-/** Free-text fields under each unit's sub units. Drives the editor, validation and the sheet. */
+export type UnitDetailKey = 'assessment' | 'teachingMethods' | 'learningSpace'
+
+/**
+ * Free-text fields under each unit's hours. Drives the editor, validation and the sheet.
+ * The unit's WEF skills are shown right after the field named by UNIT_SKILLS_AFTER.
+ */
+export const UNIT_SKILLS_AFTER: UnitDetailKey = 'assessment'
+
 export const UNIT_DETAILS: { key: UnitDetailKey; label: string; max: number; rows: number; hint: string }[] = [
-  { key: 'teacherActivity', label: 'Suggested activity: teacher', max: 300, rows: 3, hint: 'e.g. Show a short video and lead a discussion' },
-  { key: 'studentActivity', label: 'Suggested activity: student', max: 300, rows: 3, hint: 'e.g. Role play in small groups' },
-  { key: 'domainSkills', label: 'Domain skills', max: 200, rows: 2, hint: 'Skills of the subject area' },
-  { key: 'specificSkills', label: 'Specific skills', max: 200, rows: 2, hint: 'Skills particular to this unit' },
-  { key: 'assessment', label: 'Assessment', max: 100, rows: 2, hint: 'e.g. Test, Quiz, Presentation' },
-  { key: 'teachingMethods', label: 'Methods of teaching-learning', max: 200, rows: 2, hint: 'e.g. Lecture, Group discussion' },
-  { key: 'resources', label: 'Learning resources', max: 1000, rows: 4, hint: 'One per line: papers, articles, YouTube links' },
+  { key: 'assessment', label: 'Assessments', max: 100, rows: 2, hint: 'e.g. Test, Quiz, Presentation' },
+  { key: 'teachingMethods', label: 'Methods', max: 200, rows: 2, hint: 'e.g. Lecture, Group discussion' },
+  { key: 'learningSpace', label: 'Learning space', max: 100, rows: 2, hint: 'e.g. Classroom, Lab, Field visit' },
 ]
 
-// Placeholder for the approved NHEQF Level 5.5 graduate attribute list.
-export const GRADUATE_ATTRIBUTES = [
-  'Disciplinary knowledge',
-  'Communication skills',
-  'Critical thinking',
-  'Problem solving',
-  'Research related skills',
-  'Cooperation and teamwork',
-  'Moral and ethical awareness',
-  'Digital literacy',
-  'Leadership readiness',
-  'Lifelong learning',
-  'Multicultural competence',
-  'Environmental awareness',
+export const WEF_LEVELS: { key: WefLevel; label: string }[] = [
+  { key: 'foundational', label: 'Foundational' },
+  { key: 'experiential', label: 'Experiential' },
+  { key: 'advanced', label: 'Advanced' },
 ]
 
-export const SKILL_CATEGORIES: { key: SkillCategory; label: string }[] = [
-  { key: 'technical', label: 'Technical skills' },
-  { key: 'digital', label: 'Digital skills' },
-  { key: 'sustainability', label: 'Sustainability skills' },
-  { key: 'cognitive', label: 'Cognitive skills' },
-  { key: 'practical', label: 'Practical skills' },
-  { key: 'graduate', label: 'Graduate attributes' },
+export const NHEQF_LEVELS = ['4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8']
+
+/** Free-text fields of the competencies and skills framework, after its skills and levels. */
+export const FRAMEWORK_TEXT: { key: 'learningOutcomes' | 'graduateAttributes' | 'lifewideLearning'; label: string; max: number; hint: string }[] = [
+  { key: 'learningOutcomes', label: 'NHEQF learning outcomes', max: 500, hint: 'What learners will know and be able to do' },
+  { key: 'graduateAttributes', label: 'Graduate attributes', max: 300, hint: 'e.g. Critical thinking, Digital literacy' },
+  { key: 'lifewideLearning', label: 'Lifewide learning', max: 300, hint: 'Learning beyond the classroom, e.g. clubs, community work' },
 ]
 
 export const STATUS_LABELS: Record<PlanStatus, string> = {

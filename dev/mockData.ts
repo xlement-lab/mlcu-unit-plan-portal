@@ -1,6 +1,6 @@
 // Sample data for the local emulator only. Never loaded by the app.
-import { emptyUnit } from '../src/planDefaults.ts'
-import type { SkillItem, StaffMember, Unit, UnitPlan } from '../src/types.ts'
+import { emptyFramework, emptyUnit } from '../src/planDefaults.ts'
+import type { StaffMember, Unit, UnitPlan } from '../src/types.ts'
 
 export const STAFF: StaffMember[] = [
   { name: 'Faculty One', email: 'faculty1@mlcuniv.in', role: 'faculty' },
@@ -10,72 +10,49 @@ export const STAFF: StaffMember[] = [
   { name: 'Portal Admin', email: 'admin@mlcuniv.in', role: 'admin' },
 ]
 
-type Details = Omit<Unit, 'id' | 'name' | 'subUnits'>
+type Details = Omit<Unit, 'id' | 'name'>
 
-const u = (id: string, name: string, subUnits: [string, string, string], details?: Details): Unit => ({
+const u = (id: string, name: string, details?: Details): Unit => ({
   ...emptyUnit(),
   id,
   name,
-  subUnits,
   ...details,
 })
 
 const genderUnits = [
-  u('g-u1', 'Understanding Sex or Gender', [
-    'Biological characteristics and sex',
-    'Social roles and gender identity',
-    'Gender stereotypes in everyday life',
-  ], {
-    teacherActivity: 'Show a short video on gender roles and lead a discussion',
-    studentActivity: 'Sort everyday examples into sex or gender in pairs',
-    domainSkills: 'Gender studies concepts',
-    specificSkills: 'Telling sex and gender apart',
+  u('g-u1', 'Understanding Sex or Gender', {
+    totalHours: 10,
+    theoryHours: 6,
+    skills: ['Creative thinking', 'Analytical thinking'],
     assessment: 'Test, Quiz',
     teachingMethods: 'Lecture, Video session, Discussion',
-    resources: 'UNESCO: https://www.unesco.org/en/gender-equality\nCourse reader, chapter 1',
+    learningSpace: 'Classroom',
   }),
-  u('g-u2', 'Gender, Family and Society', [
-    'Socialisation within the family',
-    'Gender and division of labour',
-    'Community norms and expectations',
-  ], {
-    teacherActivity: 'Present a case study of a local household',
-    studentActivity: 'Interview a family member and share findings',
-    domainSkills: 'Social analysis',
-    specificSkills: 'Mapping division of labour',
+  u('g-u2', 'Gender, Family and Society', {
+    totalHours: 10,
+    theoryHours: 6,
+    skills: ['Empathy and active listening', 'Leadership and social influence'],
     assessment: 'Presentation',
     teachingMethods: 'Case study, Group discussion',
-    resources: 'UN Women: https://www.unwomen.org/en',
+    learningSpace: 'Classroom',
   }),
-  u('g-u3', 'Gender Bias in Education', [
-    'Hidden curriculum and textbooks',
-    'Classroom interaction patterns',
-    'Gender responsive teaching methods',
-  ], {
-    teacherActivity: 'Demonstrate a textbook audit',
-    studentActivity: 'Audit one textbook chapter for bias',
-    domainSkills: 'Curriculum analysis',
-    specificSkills: 'Spotting bias in teaching materials',
+  u('g-u3', 'Gender Bias in Education', {
+    totalHours: 10,
+    theoryHours: 6,
+    skills: ['Analytical thinking', 'Dependability and attention to detail'],
     assessment: 'Assignment, Quiz',
     teachingMethods: 'Demonstration, Group work',
-    resources: 'NCERT textbooks: https://ncert.nic.in/textbook.php',
+    learningSpace: 'Lab',
   }),
-  u('g-u4', 'Gender in the Digital World', [
-    'Representation in digital media',
-    'Online harassment and safety',
-    'Digital campaigns for awareness',
-  ], {
-    teacherActivity: 'Run a hands-on session reviewing online media',
-    studentActivity: 'Design a digital awareness poster',
-    domainSkills: 'Media literacy',
-    specificSkills: 'Planning an awareness campaign',
+  u('g-u4', 'Gender in the Digital World', {
+    totalHours: 10,
+    theoryHours: 6,
+    skills: ['Technological literacy', 'Design and user experience'],
     assessment: 'Project, Presentation',
     teachingMethods: 'Project based learning, Workshop',
-    resources: 'YouTube: https://www.youtube.com/@unwomen',
+    learningSpace: 'Field visit',
   }),
 ]
-
-const s = (id: string, text: string, unitIds: string[]): SkillItem => ({ id, text, unitIds })
 
 export const MOCK_PLANS: UnitPlan[] = [
   {
@@ -85,7 +62,7 @@ export const MOCK_PLANS: UnitPlan[] = [
     facultyEmail: 'faculty1@mlcuniv.in',
     department: 'Education',
     program: 'B.Ed.',
-    semester: 'II',
+    semester: '2',
     level: '5.5',
     title: 'Gender sensitization',
     facilitatorName: 'Faculty One',
@@ -93,32 +70,14 @@ export const MOCK_PLANS: UnitPlan[] = [
     credits: 2,
     totalHours: 20,
     unitsCount: 4,
-    practicalHours: 12,
     units: genderUnits,
-    skills: {
-      technical: [
-        s('s1', 'Inclusive communication', ['g-u1', 'g-u2']),
-        s('s2', 'Developing gender responsive learning materials', ['g-u3']),
-      ],
-      digital: [
-        s('s3', 'Identifying gender bias in digital content', ['g-u4']),
-        s('s4', 'Recognising online harassment', ['g-u4']),
-      ],
-      sustainability: [
-        s('s5', 'Promoting gender equality', ['g-u2', 'g-u3']),
-        s('s6', 'Fostering inclusive communities', []),
-      ],
-      cognitive: [
-        s('s7', 'Recognising gender stereotypes', ['g-u1']),
-        s('s8', 'Analysing social norms', ['g-u2']),
-      ],
-      practical: [
-        s('s9', 'Applying gender sensitive approaches in daily life', ['g-u1', 'g-u3', 'g-u4']),
-      ],
-      graduate: [
-        s('s10', 'Moral and ethical awareness', ['g-u1', 'g-u2']),
-        s('s11', 'Multicultural competence', ['g-u3']),
-      ],
+    framework: {
+      skills: ['Empathy and active listening', 'Global citizenship', 'Analytical thinking'],
+      wefLevel: 'experiential',
+      nheqfLevel: '5.5',
+      learningOutcomes: 'Explain how gender roles are formed and identify bias in classrooms and media.',
+      graduateAttributes: 'Moral and ethical awareness, Communication skills',
+      lifewideLearning: 'Join a campus gender awareness club or campaign',
     },
     status: 'submitted',
     createdAt: '2026-10-02T09:30:00.000Z',
@@ -136,7 +95,7 @@ export const MOCK_PLANS: UnitPlan[] = [
     facultyEmail: 'faculty1@mlcuniv.in',
     department: 'Education',
     program: 'B.Ed.',
-    semester: 'III',
+    semester: '3',
     level: '5.5',
     title: 'Inclusive education',
     facilitatorName: 'Faculty One',
@@ -144,43 +103,39 @@ export const MOCK_PLANS: UnitPlan[] = [
     credits: 4,
     totalHours: 40,
     unitsCount: 3,
-    practicalHours: 10,
     units: [
-      u('i-u1', 'Concept of Inclusive Education', ['Meaning, scope and need', 'Inclusion versus integration', 'Policies supporting inclusion'], {
-        teacherActivity: 'Compare inclusion and integration using pictures',
-        studentActivity: 'Build a concept map in groups',
-        domainSkills: 'Foundations of education',
-        specificSkills: 'Explaining inclusion policies',
+      u('i-u1', 'Concept of Inclusive Education', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Curiosity and lifelong learning', 'Empathy and active listening'],
         assessment: 'Test',
         teachingMethods: 'Lecture, Concept mapping',
-        resources: 'UNESCO on inclusion: https://www.unesco.org/en/inclusion-education',
+        learningSpace: 'Classroom',
       }),
-      u('i-u2', 'Learners with Diverse Needs', ['Identifying learning difficulties', 'Sensory and physical impairments', 'Gifted and talented learners'], {
-        teacherActivity: 'Share learner profiles for discussion',
-        studentActivity: 'Suggest support for one learner profile',
-        domainSkills: 'Learner assessment',
-        specificSkills: 'Identifying learning needs',
+      u('i-u2', 'Learners with Diverse Needs', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Empathy and active listening', 'Teaching and mentoring'],
         assessment: 'Case study',
         teachingMethods: 'Case study, Peer discussion',
-        resources: 'Course reader, chapter 2',
+        learningSpace: 'Classroom',
       }),
-      u('i-u3', 'Inclusive Classroom Practices', ['Universal design for learning', 'Adapting materials and tasks', 'Collaborative teaching models'], {
-        teacherActivity: 'Model an inclusive lesson',
-        studentActivity: 'Teach a five minute adapted lesson',
-        domainSkills: 'Lesson planning',
-        specificSkills: 'Adapting tasks and materials',
+      u('i-u3', 'Inclusive Classroom Practices', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Teaching and mentoring', 'Creative thinking'],
         assessment: 'Microteaching',
         teachingMethods: 'Demonstration, Microteaching',
-        resources: 'CAST guidelines: https://udlguidelines.cast.org',
+        learningSpace: 'Lab',
       }),
     ],
-    skills: {
-      technical: [s('s20', 'Adapting lesson plans', ['i-u3'])],
-      digital: [s('s21', 'Using assistive technology', ['i-u2'])],
-      sustainability: [],
-      cognitive: [s('s22', 'Empathy and perspective taking', ['i-u1', 'i-u2'])],
-      practical: [],
-      graduate: [s('s23', 'Cooperation and teamwork', ['i-u3'])],
+    framework: {
+      skills: ['Empathy and active listening', 'Teaching and mentoring'],
+      wefLevel: 'experiential',
+      nheqfLevel: '6',
+      learningOutcomes: 'Design lessons that adapt tasks and materials for learners with diverse needs.',
+      graduateAttributes: 'Cooperation and teamwork',
+      lifewideLearning: 'Volunteer with a local inclusive school',
     },
     status: 'reverted',
     createdAt: '2026-09-15T08:00:00.000Z',
@@ -206,7 +161,7 @@ export const MOCK_PLANS: UnitPlan[] = [
     facultyEmail: 'faculty1@mlcuniv.in',
     department: 'Social Work',
     program: 'B.A.',
-    semester: 'I',
+    semester: '1',
     level: '4.5',
     title: 'Community work',
     facilitatorName: 'Faculty One',
@@ -214,21 +169,13 @@ export const MOCK_PLANS: UnitPlan[] = [
     credits: 2,
     totalHours: null,
     unitsCount: 4,
-    practicalHours: null,
     units: [
-      u('c-u1', 'Introduction to Community Work', ['Meaning of community', '', '']),
-      u('c-u2', '', ['', '', '']),
-      u('c-u3', '', ['', '', '']),
-      u('c-u4', '', ['', '', '']),
+      u('c-u1', 'Introduction to Community Work'),
+      u('c-u2', ''),
+      u('c-u3', ''),
+      u('c-u4', ''),
     ],
-    skills: {
-      technical: [],
-      digital: [],
-      sustainability: [],
-      cognitive: [],
-      practical: [],
-      graduate: [],
-    },
+    framework: emptyFramework(),
     status: 'draft',
     createdAt: '2026-10-25T10:00:00.000Z',
     updatedAt: '2026-10-26T16:20:00.000Z',
@@ -241,7 +188,7 @@ export const MOCK_PLANS: UnitPlan[] = [
     facultyEmail: 'faculty2@mlcuniv.in',
     department: 'Computer Science',
     program: 'BCA',
-    semester: 'I',
+    semester: '1',
     level: '5',
     title: 'Digital fluency',
     facilitatorName: 'Faculty Two',
@@ -249,52 +196,47 @@ export const MOCK_PLANS: UnitPlan[] = [
     credits: 4,
     totalHours: 45,
     unitsCount: 4,
-    practicalHours: 20,
     units: [
-      u('d-u1', 'Computer and Internet Basics', ['Parts of a computer system', 'Browsers, search and email', 'Files, folders and cloud storage'], {
-        teacherActivity: 'Demonstrate parts of a computer in the lab',
-        studentActivity: 'Organise files into shared folders',
-        domainSkills: 'Computer fundamentals',
-        specificSkills: 'Managing files and folders',
+      u('d-u1', 'Computer and Internet Basics', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Technological literacy'],
         assessment: 'Lab test',
         teachingMethods: 'Demonstration, Lab practice',
-        resources: 'GCFGlobal: https://edu.gcfglobal.org/en/computerbasics/',
+        learningSpace: 'Field visit',
       }),
-      u('d-u2', 'Productivity Tools in Practice', ['Word processing for reports', 'Spreadsheets for data handling', 'Presentations that communicate'], {
-        teacherActivity: 'Walk through a sample report and spreadsheet',
-        studentActivity: 'Produce a one page report with a chart',
-        domainSkills: 'Office productivity',
-        specificSkills: 'Formatting reports and data',
+      u('d-u2', 'Productivity Tools in Practice', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Technological literacy', 'Writing'],
         assessment: 'Assignment',
         teachingMethods: 'Guided practice, Flipped classroom',
-        resources: 'GCFGlobal: https://edu.gcfglobal.org/en/topics/office/',
+        learningSpace: 'Classroom',
       }),
-      u('d-u3', 'Online Safety and Digital Ethics', ['Passwords and authentication', 'Recognising scams and phishing', 'Privacy and digital footprint'], {
-        teacherActivity: 'Show real examples of phishing messages',
-        studentActivity: 'Check the privacy settings on an account',
-        domainSkills: 'Information security',
-        specificSkills: 'Recognising scams',
+      u('d-u3', 'Online Safety and Digital Ethics', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Networks and cybersecurity', 'AI and big data'],
         assessment: 'Quiz',
         teachingMethods: 'Video session, Discussion',
-        resources: 'Google Safety Centre: https://safety.google',
+        learningSpace: 'Classroom',
       }),
-      u('d-u4', 'Collaboration in Digital Spaces', ['Shared documents and versioning', 'Video meetings and etiquette', 'Building a digital portfolio'], {
-        teacherActivity: 'Set up a shared document for the class',
-        studentActivity: 'Build and present a digital portfolio',
-        domainSkills: 'Digital collaboration',
-        specificSkills: 'Co-editing documents',
+      u('d-u4', 'Collaboration in Digital Spaces', {
+        totalHours: 10,
+        theoryHours: 6,
+        skills: ['Leadership and social influence', 'Writing'],
         assessment: 'Project',
         teachingMethods: 'Project based learning, Peer review',
-        resources: 'Lab handbook, section 4',
+        learningSpace: 'Lab',
       }),
     ],
-    skills: {
-      technical: [s('s30', 'Using productivity software', ['d-u2'])],
-      digital: [s('s31', 'Safe use of online services', ['d-u3']), s('s32', 'Cloud collaboration', ['d-u1', 'd-u4'])],
-      sustainability: [s('s33', 'Responsible digital consumption', ['d-u3'])],
-      cognitive: [s('s34', 'Evaluating online information', ['d-u1', 'd-u3'])],
-      practical: [s('s35', 'Building a digital portfolio', ['d-u4'])],
-      graduate: [s('s36', 'Digital literacy', ['d-u1', 'd-u2', 'd-u3', 'd-u4'])],
+    framework: {
+      skills: ['Technological literacy', 'Networks and cybersecurity', 'Design and user experience'],
+      wefLevel: 'foundational',
+      nheqfLevel: '4.5',
+      learningOutcomes: 'Use common digital tools safely to create, share and manage work.',
+      graduateAttributes: 'Digital literacy',
+      lifewideLearning: 'Build a personal digital portfolio',
     },
     status: 'accepted',
     createdAt: '2026-08-28T07:00:00.000Z',
@@ -316,7 +258,7 @@ export const MOCK_PLANS: UnitPlan[] = [
     facultyEmail: 'faculty2@mlcuniv.in',
     department: 'Education',
     program: 'B.Ed.',
-    semester: 'I',
+    semester: '1',
     level: '5.5',
     title: 'Childhood and growth',
     facilitatorName: 'Faculty Two',
@@ -324,15 +266,14 @@ export const MOCK_PLANS: UnitPlan[] = [
     credits: 4,
     totalHours: 40,
     unitsCount: 4,
-    practicalHours: 8,
     units: genderUnits.map((unit) => ({ ...unit })),
-    skills: {
-      technical: [s('s40', 'Observing child behaviour', ['g-u1'])],
-      digital: [s('s41', 'Recording observations digitally', ['g-u4'])],
-      sustainability: [s('s42', 'Supporting inclusive play', ['g-u2'])],
-      cognitive: [s('s43', 'Understanding developmental stages', ['g-u1', 'g-u3'])],
-      practical: [s('s44', 'Planning age appropriate activities', ['g-u3'])],
-      graduate: [s('s45', 'Disciplinary knowledge', ['g-u1', 'g-u2'])],
+    framework: {
+      skills: ['Analytical thinking', 'Teaching and mentoring'],
+      wefLevel: 'foundational',
+      nheqfLevel: '5',
+      learningOutcomes: 'Observe children and record their development accurately.',
+      graduateAttributes: 'Disciplinary knowledge',
+      lifewideLearning: 'Spend time at a community play centre',
     },
     status: 'accepted',
     createdAt: '2026-08-01T07:00:00.000Z',

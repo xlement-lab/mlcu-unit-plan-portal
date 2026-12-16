@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { SkillIcon } from '../components/SkillIcon'
-import { GRADUATE_ATTRIBUTES, MAX_COMPETENCIES, MAX_UNITS, SKILL_CATEGORIES, UNIT_DETAILS } from '../constants'
-import { emptyPlan, emptyUnit, newId } from '../planDefaults'
+import { WefSkillPicker } from '../components/WefSkills'
+import { FRAMEWORK_TEXT, MAX_COMPETENCIES, MAX_UNITS, NHEQF_LEVELS, UNIT_CREDITS, UNIT_DETAILS, UNIT_SKILLS_AFTER, WEF_LEVELS } from '../constants'
+import { emptyPlan, emptyUnit } from '../planDefaults'
 import { useStore } from '../store'
-import type { SkillCategory, SkillItem, Unit, UnitPlan } from '../types'
-import { activeUnits, canFacultyEdit, linkedStyle, unitColor, wordCount } from '../utils'
+import type { Framework, Unit, UnitPlan } from '../types'
+import { activeUnits, canFacultyEdit, unitColor } from '../utils'
 import { validatePlan, type Errors } from '../validation'
 
 function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
@@ -24,14 +24,9 @@ const digits = (raw: string) => {
   return d === '' ? null : Number(d)
 }
 
-/** Drop units beyond the "Units" count and any skill links pointing at them. */
+/** Drop units beyond the "Units" count. */
 function normalise(plan: UnitPlan): UnitPlan {
-  const units = activeUnits(plan)
-  const ids = new Set(units.map((u) => u.id))
-  const skills = Object.fromEntries(
-    Object.entries(plan.skills).map(([k, items]) => [k, items.map((i) => ({ ...i, unitIds: i.unitIds.filter((id) => ids.has(id)) }))]),
-  ) as UnitPlan['skills']
-  return { ...plan, units, skills }
+  return { ...plan, units: activeUnits(plan) }
 }
 
 export function PlanEditor() {
@@ -69,11 +64,7 @@ export function PlanEditor() {
   const setUnit = (index: number, patch: Partial<Unit>) =>
     setPlan((p) => ({ ...p, units: p.units.map((u, i) => (i === index ? { ...u, ...patch } : u)) }))
 
-  const setItems = (cat: SkillCategory, fn: (items: SkillItem[]) => SkillItem[]) =>
-    setPlan((p) => ({ ...p, skills: { ...p.skills, [cat]: fn(p.skills[cat]) } }))
-
-  const updateItem = (cat: SkillCategory, itemId: string, patch: Partial<SkillItem>) =>
-    setItems(cat, (items) => items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)))
+  const setFramework = (patch: Partial<Framework>) => setPlan((p) => ({ ...p, framework: { ...p.framework, ...patch } }))
 
   /** Stays on the page, with the error banner in view, if saving fails. */
   const store = async (save: (plan: UnitPlan) => Promise<boolean>, next: string) => {
@@ -156,36 +147,25 @@ export function PlanEditor() {
 
       <section className="panel">
         <h2 className="section-title">Course details</h2>
-        <div className="grid-2">
+        <div className="grid-4">
           <Field label="Title" error={errors.title} hint={`${counter(plan.title, 20)} · 2–20 characters`}>
             <input value={plan.title} maxLength={20} onChange={(e) => set('title', e.target.value)} placeholder="Course title" />
           </Field>
           <Field label="Facilitator name" error={errors.facilitatorName} hint={`${counter(plan.facilitatorName, 50)} · 2–50 characters`}>
             <input value={plan.facilitatorName} maxLength={50} onChange={(e) => set('facilitatorName', e.target.value)} placeholder="Name" />
           </Field>
-        </div>
-        <Field label="Competencies" error={errors.competencies} hint={`${counter(plan.competencies, MAX_COMPETENCIES)} · What learners will be able to do`}>
-          <textarea rows={2} value={plan.competencies} maxLength={MAX_COMPETENCIES} onChange={(e) => set('competencies', e.target.value)} />
-        </Field>
-        <div className="grid-4">
           <Field label="Credits" error={errors.credits}>
             <input inputMode="numeric" value={plan.credits ?? ''} onChange={(e) => set('credits', digits(e.target.value))} />
           </Field>
           <Field label="Total hours" error={errors.totalHours}>
             <input inputMode="numeric" value={plan.totalHours ?? ''} onChange={(e) => set('totalHours', digits(e.target.value))} />
           </Field>
-          <Field label="Units" error={errors.unitsCount} hint={`Sets the number of unit cards (max ${MAX_UNITS})`}>
-            <input inputMode="numeric" value={plan.unitsCount ?? ''} onChange={(e) => setUnitsCount(digits(e.target.value))} />
-          </Field>
-          <Field label="Hours practical held" error={errors.practicalHours}>
-            <input inputMode="numeric" value={plan.practicalHours ?? ''} onChange={(e) => set('practicalHours', digits(e.target.value))} />
-          </Field>
         </div>
       </section>
 
       <section className="panel">
         <h2 className="section-title">Units</h2>
-        {units.length === 0 && <p className="muted">Set the number of units above to add unit cards.</p>}
+        {units.length === 0 && <p className="muted">Add a unit to start.</p>}
         <div className="unit-grid">
           {units.map((unit, i) => {
             const p = `units.${i}`
@@ -195,114 +175,102 @@ export function PlanEditor() {
                 <Field label="Name of unit" error={errors[`${p}.name`]} hint={`${counter(unit.name, 50)} · 20–50 characters`}>
                   <input value={unit.name} maxLength={50} onChange={(e) => setUnit(i, { name: e.target.value })} />
                 </Field>
-                {unit.subUnits.map((sub, j) => (
-                  <Field key={j} label={`Sub unit ${j + 1}`} error={errors[`${p}.subUnits.${j}`]} hint={`${counter(sub, 100)} · 20–100 characters`}>
-                    <textarea
-                      rows={2}
-                      value={sub}
-                      maxLength={100}
-                      onChange={(e) => {
-                        const subUnits = [...unit.subUnits] as Unit['subUnits']
-                        subUnits[j] = e.target.value
-                        setUnit(i, { subUnits })
-                      }}
-                    />
+                <Field label="Credits" hint="1 credit per unit">
+                  <input value={UNIT_CREDITS} readOnly disabled />
+                </Field>
+                <div className="pair">
+                  <Field label="Total hours" error={errors[`${p}.totalHours`]}>
+                    <input inputMode="numeric" value={unit.totalHours ?? ''} onChange={(e) => setUnit(i, { totalHours: digits(e.target.value) })} />
                   </Field>
-                ))}
+                  <Field label="Theory hours" error={errors[`${p}.theoryHours`]}>
+                    <input inputMode="numeric" value={unit.theoryHours ?? ''} onChange={(e) => setUnit(i, { theoryHours: digits(e.target.value) })} />
+                  </Field>
+                </div>
                 {UNIT_DETAILS.map(({ key, label, max, rows, hint }) => (
-                  <Field key={key} label={label} error={errors[`${p}.${key}`]} hint={`${counter(unit[key], max)} · ${hint}`}>
-                    <textarea
-                      rows={rows}
-                      value={unit[key]}
-                      maxLength={max}
-                      onChange={(e) => setUnit(i, { [key]: e.target.value })}
-                    />
-                  </Field>
+                  <Fragment key={key}>
+                    <Field label={label} error={errors[`${p}.${key}`]} hint={`${counter(unit[key], max)} · ${hint}`}>
+                      <textarea
+                        rows={rows}
+                        value={unit[key]}
+                        maxLength={max}
+                        onChange={(e) => setUnit(i, { [key]: e.target.value })}
+                      />
+                    </Field>
+                    {key === UNIT_SKILLS_AFTER && (
+                      // A div, not Field's <label>: a label would send clicks to the first chip's remove button.
+                      <div className={`field ${errors[`${p}.skills`] ? 'has-error' : ''}`}>
+                        <span className="field-label">Skills</span>
+                        <WefSkillPicker value={unit.skills} onChange={(skills) => setUnit(i, { skills })} />
+                        {errors[`${p}.skills`] ? (
+                          <span className="field-error">{errors[`${p}.skills`]}</span>
+                        ) : (
+                          <span className="field-hint">From the WEF domains and skills</span>
+                        )}
+                      </div>
+                    )}
+                  </Fragment>
                 ))}
               </article>
             )
           })}
         </div>
+        <div className="unit-actions">
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={units.length >= MAX_UNITS}
+            onClick={() => setUnitsCount(units.length + 1)}
+          >
+            + Add unit
+          </button>
+          {units.length > 0 && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUnitsCount(units.length - 1)}>
+              Remove last unit
+            </button>
+          )}
+          <span className="muted small">{units.length} of {MAX_UNITS} units</span>
+        </div>
+        {errors.unitsCount && <p className="field-error">{errors.unitsCount}</p>}
       </section>
 
       <section className="panel">
         <h2 className="section-title">Competencies &amp; skills framework</h2>
-        <p className="muted small">
-          Add items to each card and tap a unit to link it. Linked items take that unit&rsquo;s colour. Max 50 words per card.
-        </p>
-        <div className="skill-grid">
-          {SKILL_CATEGORIES.map(({ key, label }) => {
-            const items = plan.skills[key]
-            const words = items.reduce((n, i) => n + wordCount(i.text), 0)
-            const taken = new Set(items.map((i) => i.text))
-            return (
-              <article key={key} className={`skill-card editing ${errors[`skills.${key}`] ? 'has-error' : ''}`}>
-                <h3 className="skill-head">
-                  <SkillIcon category={key} /> {label}
-                  <span className={`word-count ${words > 50 ? 'over' : ''}`}>{words}/50 words</span>
-                </h3>
-                <ul className="skill-list">
-                  {items.map((item) => (
-                    <li key={item.id} className="skill-item editing" style={linkedStyle(item, units)}>
-                      {key === 'graduate' ? (
-                        <select value={item.text} onChange={(e) => updateItem(key, item.id, { text: e.target.value })}>
-                          <option value="">Select attribute…</option>
-                          {GRADUATE_ATTRIBUTES.filter((a) => a === item.text || !taken.has(a)).map((a) => (
-                            <option key={a}>{a}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          value={item.text}
-                          placeholder="Describe the skill"
-                          onChange={(e) => updateItem(key, item.id, { text: e.target.value })}
-                        />
-                      )}
-                      <span className="link-row">
-                        {units.map((u, i) => {
-                          const on = item.unitIds.includes(u.id)
-                          return (
-                            <button
-                              key={u.id}
-                              type="button"
-                              className={`link-toggle ${on ? 'on' : ''}`}
-                              style={{ '--c': unitColor(i) } as CSSProperties}
-                              aria-pressed={on}
-                              title={`Link to Unit ${i + 1}`}
-                              onClick={() =>
-                                updateItem(key, item.id, {
-                                  unitIds: on ? item.unitIds.filter((x) => x !== u.id) : [...item.unitIds, u.id],
-                                })
-                              }
-                            >
-                              U{i + 1}
-                            </button>
-                          )
-                        })}
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          aria-label="Remove item"
-                          onClick={() => setItems(key, (list) => list.filter((x) => x.id !== item.id))}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => setItems(key, (list) => [...list, { id: newId(), text: '', unitIds: [] }])}
-                >
-                  + Add {key === 'graduate' ? 'attribute' : 'skill'}
-                </button>
-                {errors[`skills.${key}`] && <span className="field-error">{errors[`skills.${key}`]}</span>}
-              </article>
-            )
-          })}
+        <Field label="Competencies" error={errors.competencies} hint={`${counter(plan.competencies, MAX_COMPETENCIES)} · What learners will be able to do`}>
+          <textarea rows={2} value={plan.competencies} maxLength={MAX_COMPETENCIES} onChange={(e) => set('competencies', e.target.value)} />
+        </Field>
+        {/* A div, not Field's <label>: a label would send clicks to the first chip's remove button. */}
+        <div className={`field ${errors['framework.skills'] ? 'has-error' : ''}`}>
+          <span className="field-label">Skills</span>
+          <WefSkillPicker value={plan.framework.skills} onChange={(skills) => setFramework({ skills })} />
+          {errors['framework.skills'] ? (
+            <span className="field-error">{errors['framework.skills']}</span>
+          ) : (
+            <span className="field-hint">From the WEF domains and skills</span>
+          )}
         </div>
+        <div className="pair">
+          <Field label="WEF level" error={errors['framework.wefLevel']}>
+            <select value={plan.framework.wefLevel} onChange={(e) => setFramework({ wefLevel: e.target.value as Framework['wefLevel'] })}>
+              <option value="">Select…</option>
+              {WEF_LEVELS.map(({ key, label }) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="NHEQF level" error={errors['framework.nheqfLevel']}>
+            <select value={plan.framework.nheqfLevel} onChange={(e) => setFramework({ nheqfLevel: e.target.value })}>
+              <option value="">Select…</option>
+              {NHEQF_LEVELS.map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        {FRAMEWORK_TEXT.map(({ key, label, max, hint }) => (
+          <Field key={key} label={label} error={errors[`framework.${key}`]} hint={`${counter(plan.framework[key], max)} · ${hint}`}>
+            <textarea rows={3} value={plan.framework[key]} maxLength={max} onChange={(e) => setFramework({ [key]: e.target.value })} />
+          </Field>
+        ))}
       </section>
 
       <div className="action-bar">

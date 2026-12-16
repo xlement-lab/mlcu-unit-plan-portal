@@ -22,29 +22,26 @@ export interface User {
 export interface Unit {
   id: string
   name: string
-  subUnits: [string, string, string]
-  teacherActivity: string
-  studentActivity: string
-  domainSkills: string
-  specificSkills: string
+  totalHours: number | null
+  theoryHours: number | null
   assessment: string
+  /** WEF skills, by name (see wefDomains.ts). */
+  skills: string[]
   teachingMethods: string
-  /** One resource per line; http(s) links are made clickable. */
-  resources: string
+  learningSpace: string
 }
 
-export type SkillCategory =
-  | 'technical'
-  | 'digital'
-  | 'sustainability'
-  | 'cognitive'
-  | 'practical'
-  | 'graduate'
+export type WefLevel = 'foundational' | 'experiential' | 'advanced'
 
-export interface SkillItem {
-  id: string
-  text: string
-  unitIds: string[]
+/** The course's competencies and skills framework. */
+export interface Framework {
+  /** WEF skills, by name (see wefDomains.ts). */
+  skills: string[]
+  wefLevel: WefLevel | ''
+  nheqfLevel: string
+  learningOutcomes: string
+  graduateAttributes: string
+  lifewideLearning: string
 }
 
 export interface HistoryEntry {
@@ -67,9 +64,8 @@ export interface PlanContent {
   credits: number | null
   totalHours: number | null
   unitsCount: number | null
-  practicalHours: number | null
   units: Unit[]
-  skills: Record<SkillCategory, SkillItem[]>
+  framework: Framework
 }
 
 export interface UnitPlan extends PlanContent {
