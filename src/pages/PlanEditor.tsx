@@ -5,7 +5,7 @@ import { FRAMEWORK_TEXT, MAX_COMPETENCIES, MAX_UNITS, NHEQF_LEVELS, UNIT_DETAILS
 import { emptyPlan, emptyUnit } from '../planDefaults'
 import { useStore } from '../store'
 import type { Framework, Unit, UnitPlan } from '../types'
-import { activeUnits, canFacultyEdit, unitColor } from '../utils'
+import { activeUnits, canFacultyEdit } from '../utils'
 import { validatePlan, type Errors } from '../validation'
 
 function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: ReactNode }) {
@@ -171,7 +171,7 @@ export function PlanEditor() {
             const p = `units.${i}`
             return (
               <article key={unit.id} className="unit-card editing">
-                <span className="unit-pill" style={{ background: unitColor(i) }}>Unit {i + 1}</span>
+                <span className="unit-pill">Unit {i + 1}</span>
                 <Field label="Name of unit" error={errors[`${p}.name`]} hint={`${counter(unit.name, 50)} · 20–50 characters`}>
                   <input value={unit.name} maxLength={50} onChange={(e) => setUnit(i, { name: e.target.value })} />
                 </Field>

@@ -534,19 +534,20 @@ textarea { resize: vertical; }
   font-size: 0.9rem;
 }
 .cat-chip .icon-btn { margin: 0; font-size: 1rem; }
-.wef-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.wef-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
 .wef-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 999px;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 16px;
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
+  line-height: 1.35;
   white-space: normal;
 }
-.wef-chip-x { border: 0; background: none; color: inherit; font-size: 1rem; line-height: 1; padding: 0 0 0 2px; cursor: pointer; }
+.wef-chip-x { border: 0; background: none; color: inherit; font-size: 1.1rem; line-height: 1; padding: 0 0 0 4px; margin-right: -4px; cursor: pointer; }
 .add-row { display: flex; gap: 8px; margin-top: 12px; }
 .add-row input { flex: 1; padding: 6px 12px; }
 .dept-grid {

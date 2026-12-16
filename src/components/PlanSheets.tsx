@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { FRAMEWORK_TEXT, UNIT_DETAILS, UNIT_SKILLS_AFTER, WEF_LEVELS } from '../constants'
 import type { PlanContent } from '../types'
-import { activeUnits, unitColor } from '../utils'
+import { activeUnits } from '../utils'
 import { WefSkillChips } from './WefSkills'
 
 function Blank({ value }: { value: string | number | null }) {
@@ -28,7 +28,7 @@ export function OverviewSheet({ plan }: { plan: PlanContent }) {
       <div className="unit-grid">
         {units.map((unit, i) => (
           <article key={unit.id} className="unit-card">
-            <span className="unit-pill" style={{ background: unitColor(i) }}>Unit {i + 1}</span>
+            <span className="unit-pill">Unit {i + 1}</span>
             <h3 className="unit-name"><Blank value={unit.name} /></h3>
             <dl className="unit-foot">
               <dt>Credits</dt>
