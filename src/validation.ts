@@ -16,9 +16,9 @@ function text(errors: Errors, key: string, value: string, min: number, max: numb
   else if (v.length < min || v.length > max) errors[key] = `Must be ${min}–${max} characters (now ${v.length})`
 }
 
-function num(errors: Errors, key: string, value: number | null) {
+function num(errors: Errors, key: string, value: number | null, maxDigits = 2) {
   if (value === null) errors[key] = 'Required'
-  else if (value < 1 || value > 99) errors[key] = 'Must be a 1–2 digit number'
+  else if (value < 1 || value >= 10 ** maxDigits) errors[key] = `Must be a 1–${maxDigits} digit number`
 }
 
 /** Full check run when a faculty member submits. Drafts can be saved incomplete. */
@@ -34,13 +34,14 @@ export function validatePlan(plan: UnitPlan): Errors {
   if (!competencies) e.competencies = 'Required'
   else if (competencies.length > MAX_COMPETENCIES) e.competencies = `Max ${MAX_COMPETENCIES} characters`
   num(e, 'credits', plan.credits)
-  num(e, 'totalHours', plan.totalHours)
+  num(e, 'totalHours', plan.totalHours, 3)
   num(e, 'unitsCount', plan.unitsCount)
   if (plan.unitsCount && plan.unitsCount > MAX_UNITS) e.unitsCount = `This mock-up supports up to ${MAX_UNITS} units`
 
   activeUnits(plan).forEach((unit, i) => {
     const p = `units.${i}`
     text(e, `${p}.name`, unit.name, 20, 50)
+    num(e, `${p}.credits`, unit.credits)
     num(e, `${p}.totalHours`, unit.totalHours)
     num(e, `${p}.theoryHours`, unit.theoryHours)
     if (unit.totalHours !== null && unit.theoryHours !== null && unit.theoryHours > unit.totalHours) {

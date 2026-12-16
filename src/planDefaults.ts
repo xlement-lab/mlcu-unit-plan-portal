@@ -1,3 +1,4 @@
+import { UNIT_CREDITS } from './constants'
 import type { Catalog, Framework, Unit, UnitPlan, User } from './types'
 
 export const newId = () => crypto.randomUUID()
@@ -17,6 +18,7 @@ export const DEFAULT_CATALOG: Catalog = {
 export const emptyUnit = (): Unit => ({
   id: newId(),
   name: '',
+  credits: UNIT_CREDITS,
   totalHours: null,
   theoryHours: null,
   assessment: '',

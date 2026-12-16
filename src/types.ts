@@ -22,6 +22,7 @@ export interface User {
 export interface Unit {
   id: string
   name: string
+  credits: number | null
   totalHours: number | null
   theoryHours: number | null
   assessment: string

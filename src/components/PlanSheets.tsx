@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { FRAMEWORK_TEXT, UNIT_CREDITS, UNIT_DETAILS, UNIT_SKILLS_AFTER, WEF_LEVELS } from '../constants'
+import { FRAMEWORK_TEXT, UNIT_DETAILS, UNIT_SKILLS_AFTER, WEF_LEVELS } from '../constants'
 import type { PlanContent } from '../types'
 import { activeUnits, unitColor } from '../utils'
 import { WefSkillChips } from './WefSkills'
@@ -32,7 +32,7 @@ export function OverviewSheet({ plan }: { plan: PlanContent }) {
             <h3 className="unit-name"><Blank value={unit.name} /></h3>
             <dl className="unit-foot">
               <dt>Credits</dt>
-              <dd>{UNIT_CREDITS}</dd>
+              <dd><Blank value={unit.credits} /></dd>
               <div className="pair">
                 <div>
                   <dt>Total hours</dt>

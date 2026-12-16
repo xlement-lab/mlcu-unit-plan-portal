@@ -141,7 +141,7 @@ export function PlanPage() {
                 setNote(e.target.value)
                 setNoteError('')
               }}
-              placeholder="e.g. Link each digital skill to at least one unit."
+              placeholder="e.g. Add theory hours for each unit and pick at least two WEF skills."
             />
             {noteError && <span className="field-error">{noteError}</span>}
           </label>

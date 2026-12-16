@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { WefSkillPicker } from '../components/WefSkills'
-import { FRAMEWORK_TEXT, MAX_COMPETENCIES, MAX_UNITS, NHEQF_LEVELS, UNIT_CREDITS, UNIT_DETAILS, UNIT_SKILLS_AFTER, WEF_LEVELS } from '../constants'
+import { FRAMEWORK_TEXT, MAX_COMPETENCIES, MAX_UNITS, NHEQF_LEVELS, UNIT_DETAILS, UNIT_SKILLS_AFTER, WEF_LEVELS } from '../constants'
 import { emptyPlan, emptyUnit } from '../planDefaults'
 import { useStore } from '../store'
 import type { Framework, Unit, UnitPlan } from '../types'
@@ -19,8 +19,8 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 }
 
 const counter = (value: string, max: number) => `${value.trim().length}/${max}`
-const digits = (raw: string) => {
-  const d = raw.replace(/\D/g, '').slice(0, 2)
+const digits = (raw: string, max = 2) => {
+  const d = raw.replace(/\D/g, '').slice(0, max)
   return d === '' ? null : Number(d)
 }
 
@@ -158,7 +158,7 @@ export function PlanEditor() {
             <input inputMode="numeric" value={plan.credits ?? ''} onChange={(e) => set('credits', digits(e.target.value))} />
           </Field>
           <Field label="Total hours" error={errors.totalHours}>
-            <input inputMode="numeric" value={plan.totalHours ?? ''} onChange={(e) => set('totalHours', digits(e.target.value))} />
+            <input inputMode="numeric" value={plan.totalHours ?? ''} onChange={(e) => set('totalHours', digits(e.target.value, 3))} />
           </Field>
         </div>
       </section>
@@ -175,8 +175,8 @@ export function PlanEditor() {
                 <Field label="Name of unit" error={errors[`${p}.name`]} hint={`${counter(unit.name, 50)} · 20–50 characters`}>
                   <input value={unit.name} maxLength={50} onChange={(e) => setUnit(i, { name: e.target.value })} />
                 </Field>
-                <Field label="Credits" hint="1 credit per unit">
-                  <input value={UNIT_CREDITS} readOnly disabled />
+                <Field label="Credits" error={errors[`${p}.credits`]}>
+                  <input inputMode="numeric" value={unit.credits ?? ''} onChange={(e) => setUnit(i, { credits: digits(e.target.value) })} />
                 </Field>
                 <div className="pair">
                   <Field label="Total hours" error={errors[`${p}.totalHours`]}>
@@ -188,7 +188,7 @@ export function PlanEditor() {
                 </div>
                 {UNIT_DETAILS.map(({ key, label, max, rows, hint }) => (
                   <Fragment key={key}>
-                    <Field label={label} error={errors[`${p}.${key}`]} hint={`${counter(unit[key], max)} · ${hint}`}>
+                    <Field label={label} error={errors[`${p}.${key}`]} hint={hint ? `${counter(unit[key], max)} · ${hint}` : `${counter(unit[key], max)} characters`}>
                       <textarea
                         rows={rows}
                         value={unit[key]}
@@ -267,7 +267,7 @@ export function PlanEditor() {
           </Field>
         </div>
         {FRAMEWORK_TEXT.map(({ key, label, max, hint }) => (
-          <Field key={key} label={label} error={errors[`framework.${key}`]} hint={`${counter(plan.framework[key], max)} · ${hint}`}>
+          <Field key={key} label={label} error={errors[`framework.${key}`]} hint={hint ? `${counter(plan.framework[key], max)} · ${hint}` : `${counter(plan.framework[key], max)} characters`}>
             <textarea rows={3} value={plan.framework[key]} maxLength={max} onChange={(e) => setFramework({ [key]: e.target.value })} />
           </Field>
         ))}

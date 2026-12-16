@@ -29,7 +29,7 @@ export const ROLE_LABELS: Record<StaffRole, string> = {
 
 export const MAX_COMPETENCIES = 200
 
-/** Every unit is worth this many credits. */
+/** Credits a new unit starts with; faculty can change it. */
 export const UNIT_CREDITS = 1
 
 export type UnitDetailKey = 'assessment' | 'teachingMethods' | 'learningSpace'
@@ -40,10 +40,10 @@ export type UnitDetailKey = 'assessment' | 'teachingMethods' | 'learningSpace'
  */
 export const UNIT_SKILLS_AFTER: UnitDetailKey = 'assessment'
 
-export const UNIT_DETAILS: { key: UnitDetailKey; label: string; max: number; rows: number; hint: string }[] = [
+export const UNIT_DETAILS: { key: UnitDetailKey; label: string; max: number; rows: number; hint?: string }[] = [
   { key: 'assessment', label: 'Assessments', max: 100, rows: 2, hint: 'e.g. Test, Quiz, Presentation' },
-  { key: 'teachingMethods', label: 'Methods', max: 200, rows: 2, hint: 'e.g. Lecture, Group discussion' },
-  { key: 'learningSpace', label: 'Learning space', max: 100, rows: 2, hint: 'e.g. Classroom, Lab, Field visit' },
+  { key: 'teachingMethods', label: 'Methods', max: 200, rows: 2 },
+  { key: 'learningSpace', label: 'Learning space', max: 100, rows: 2 },
 ]
 
 export const WEF_LEVELS: { key: WefLevel; label: string }[] = [
@@ -55,10 +55,10 @@ export const WEF_LEVELS: { key: WefLevel; label: string }[] = [
 export const NHEQF_LEVELS = ['4.5', '5', '5.5', '6', '6.5', '7', '7.5', '8']
 
 /** Free-text fields of the competencies and skills framework, after its skills and levels. */
-export const FRAMEWORK_TEXT: { key: 'learningOutcomes' | 'graduateAttributes' | 'lifewideLearning'; label: string; max: number; hint: string }[] = [
+export const FRAMEWORK_TEXT: { key: 'learningOutcomes' | 'graduateAttributes' | 'lifewideLearning'; label: string; max: number; hint?: string }[] = [
   { key: 'learningOutcomes', label: 'NHEQF learning outcomes', max: 500, hint: 'What learners will know and be able to do' },
-  { key: 'graduateAttributes', label: 'Graduate attributes', max: 300, hint: 'e.g. Critical thinking, Digital literacy' },
-  { key: 'lifewideLearning', label: 'Lifewide learning', max: 300, hint: 'Learning beyond the classroom, e.g. clubs, community work' },
+  { key: 'graduateAttributes', label: 'Graduate attributes', max: 300 },
+  { key: 'lifewideLearning', label: 'Lifewide learning', max: 300 },
 ]
 
 export const STATUS_LABELS: Record<PlanStatus, string> = {

@@ -10,7 +10,7 @@ export const STAFF: StaffMember[] = [
   { name: 'Portal Admin', email: 'admin@mlcuniv.in', role: 'admin' },
 ]
 
-type Details = Omit<Unit, 'id' | 'name'>
+type Details = Partial<Omit<Unit, 'id' | 'name'>>
 
 const u = (id: string, name: string, details?: Details): Unit => ({
   ...emptyUnit(),
@@ -142,7 +142,7 @@ export const MOCK_PLANS: UnitPlan[] = [
     updatedAt: '2026-10-10T08:00:00.000Z',
     submittedAt: '2026-10-10T08:00:00.000Z',
     reviewedAt: '2026-10-14T13:40:00.000Z',
-    reviewNote: 'Please add sustainability and practical skills, and link each skill to at least one unit.',
+    reviewNote: 'Please add the NHEQF learning outcomes and lifewide learning, and fill in the hours for each unit.',
     history: [
       { at: '2026-09-15T08:00:00.000Z', by: 'Faculty One', status: 'draft' },
       { at: '2026-10-10T08:00:00.000Z', by: 'Faculty One', status: 'submitted' },
@@ -150,7 +150,7 @@ export const MOCK_PLANS: UnitPlan[] = [
         at: '2026-10-14T13:40:00.000Z',
         by: 'Education Office',
         status: 'reverted',
-        note: 'Please add sustainability and practical skills, and link each skill to at least one unit.',
+        note: 'Please add the NHEQF learning outcomes and lifewide learning, and fill in the hours for each unit.',
       },
     ],
   },
